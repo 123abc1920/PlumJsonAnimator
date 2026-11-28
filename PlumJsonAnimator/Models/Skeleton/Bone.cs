@@ -311,9 +311,20 @@ namespace PlumJsonAnimator.Models.SkeletonNameSpace
                 double dx = x - Parent.GlobalX;
                 double dy = y - Parent.GlobalY;
 
-                double parentAngleRad = -Parent.GlobalA * Math.PI / 180;
-                double localX = dx * Math.Cos(parentAngleRad) - dy * Math.Sin(parentAngleRad);
-                double localY = dx * Math.Sin(parentAngleRad) + dy * Math.Cos(parentAngleRad);
+                double det = Parent.G11 * Parent.G22 - Parent.G12 * Parent.G21;
+                if (Math.Abs(det) < 1e-12)
+                {
+                    _isMoving = false;
+                    return;
+                }
+
+                double inv11 = Parent.G22 / det;
+                double inv12 = -Parent.G12 / det;
+                double inv21 = -Parent.G21 / det;
+                double inv22 = Parent.G11 / det;
+
+                double localX = dx * inv11 + dy * inv21;
+                double localY = dx * inv12 + dy * inv22;
 
                 if (_globalState.SetBasePos)
                 {
