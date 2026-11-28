@@ -39,6 +39,10 @@ namespace PlumJsonAnimator.Services
         private LocalizationService _localizationService;
         private CanvasRenderer _canvasRenderer;
 
+        private bool oldIsDrawBones;
+        private bool oldIsCaptureArea;
+        private bool oldIsBasePose;
+
         public ImageExporter(
             GlobalState globalState,
             LocalizationService localizationService,
@@ -86,6 +90,24 @@ namespace PlumJsonAnimator.Services
 
         public event EventHandler<int>? ProgressChanged;
 
+        private void InvalidateUnnesseccories()
+        {
+            oldIsCaptureArea = _globalState.CaptureMode;
+            oldIsDrawBones = _globalState.DrawBones;
+            oldIsBasePose = _globalState.SetBasePos;
+
+            _globalState.CaptureMode = false;
+            _globalState.DrawBones = false;
+            _globalState.SetBasePos = false;
+        }
+
+        private void ValidateUnnesseccories()
+        {
+            _globalState.CaptureMode = oldIsCaptureArea;
+            _globalState.DrawBones = oldIsDrawBones;
+            _globalState.SetBasePos = oldIsBasePose;
+        }
+
         /// <summary>
         /// Exports animation into array of png images
         /// </summary>
@@ -107,6 +129,7 @@ namespace PlumJsonAnimator.Services
             }
 
             _canvasRenderer.LoopStop();
+            InvalidateUnnesseccories();
 
             project!.CurrentAnimation!.CurrentTime = start;
             double endTime = Math.Min(project.CurrentAnimation.MaxTime(), end);
@@ -156,6 +179,7 @@ namespace PlumJsonAnimator.Services
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
             _canvasRenderer.LoopStart();
             _globalState.SelectedItem = selectedItem;
+            ValidateUnnesseccories();
 
             ProgressChanged?.Invoke(this, 0);
             return ExportResult.SUCCESS;
@@ -182,6 +206,7 @@ namespace PlumJsonAnimator.Services
             }
 
             _canvasRenderer.LoopStop();
+            InvalidateUnnesseccories();
 
             project!.CurrentAnimation!.CurrentTime = start;
             double endTime = Math.Min(project.CurrentAnimation.MaxTime(), end);
@@ -231,6 +256,7 @@ namespace PlumJsonAnimator.Services
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
             _canvasRenderer.LoopStart();
             _globalState.SelectedItem = selectedItem;
+            ValidateUnnesseccories();
 
             ProgressChanged?.Invoke(this, 0);
             return ExportResult.SUCCESS;
@@ -266,6 +292,7 @@ namespace PlumJsonAnimator.Services
             if (File.Exists(outputFile))
             {
                 _canvasRenderer.LoopStop();
+                InvalidateUnnesseccories();
 
                 project!.CurrentAnimation!.CurrentTime = start;
                 double endTime = Math.Min(project.CurrentAnimation.MaxTime(), end);
@@ -347,12 +374,14 @@ namespace PlumJsonAnimator.Services
                 _canvasRenderer.RedrawCanvas(Canvas, false, false);
                 _canvasRenderer.LoopStart();
                 _globalState.SelectedItem = selectedItem;
+                ValidateUnnesseccories();
 
                 ProgressChanged?.Invoke(this, 0);
                 return ExportResult.SUCCESS;
             }
 
             ProgressChanged?.Invoke(this, 0);
+            ValidateUnnesseccories();
             return ExportResult.NO_FOLDER;
         }
 
@@ -379,6 +408,7 @@ namespace PlumJsonAnimator.Services
             }
 
             _canvasRenderer.LoopStop();
+            InvalidateUnnesseccories();
 
             project!.CurrentAnimation!.CurrentTime = start;
             _globalState.CurrentProject.CurrentAnimation.SetupBones();
@@ -396,6 +426,7 @@ namespace PlumJsonAnimator.Services
                     _canvasRenderer.LoopStart();
                     _globalState.SelectedItem = selectedItem;
                     ProgressChanged?.Invoke(this, 0);
+                    ValidateUnnesseccories();
                     return ExportResult.FFMPEG_ERROR;
                 }
 
@@ -408,6 +439,7 @@ namespace PlumJsonAnimator.Services
                     _canvasRenderer.LoopStart();
                     _globalState.SelectedItem = selectedItem;
                     ProgressChanged?.Invoke(this, 0);
+                    ValidateUnnesseccories();
                     return ExportResult.FFMPEG_ERROR;
                 }
 
@@ -539,6 +571,7 @@ namespace PlumJsonAnimator.Services
                     process.Kill();
                     Console.WriteLine("FFmpeg timeout");
                     ProgressChanged?.Invoke(this, 0);
+                    ValidateUnnesseccories();
                     return ExportResult.FFMPEG_ERROR;
                 }
 
@@ -551,11 +584,13 @@ namespace PlumJsonAnimator.Services
                 )
                 {
                     ProgressChanged?.Invoke(this, 0);
+                    ValidateUnnesseccories();
                     return ExportResult.SUCCESS;
                 }
                 else
                 {
                     ProgressChanged?.Invoke(this, 0);
+                    ValidateUnnesseccories();
                     return ExportResult.FFMPEG_ERROR;
                 }
             }
