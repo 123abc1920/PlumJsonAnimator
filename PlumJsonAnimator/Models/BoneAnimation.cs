@@ -352,6 +352,11 @@ namespace PlumJsonAnimator.Models
                 if (keys.Count == 0)
                     return;
 
+                if (time < keys.Min)
+                {
+                    return;
+                }
+
                 var view = keys.GetViewBetween(keys.Min, time);
                 if (view.Count == 0)
                     return;
@@ -427,37 +432,37 @@ namespace PlumJsonAnimator.Models
             }
             else
             {
-                if (_translateKeyframes.ContainsKey(_translateStart))
-                {
-                    var currentSegment = _translateKeyframes.Get(_translateStart);
-                    FindSegment(time, TransformModeTypes.TRANSLATE);
-                    double t = _interpolation.FindInterpolateParam(
-                        _translateEnd - _translateStart,
-                        time - _translateStart,
-                        currentSegment.Curve
-                    );
-                    if (
-                        _translateKeyframes.ContainsKey(_translateEnd)
-                        && _translateKeyframes.ContainsKey(_translateStart)
-                    )
-                    {
-                        localX = _interpolation.BaseInterpolation(
-                            ((TranslateKeyFrame)_translateKeyframes[_translateStart]).X,
-                            ((TranslateKeyFrame)_translateKeyframes[_translateEnd]).X,
-                            t
-                        );
-                        localY = _interpolation.BaseInterpolation(
-                            ((TranslateKeyFrame)_translateKeyframes[_translateStart]).Y,
-                            ((TranslateKeyFrame)_translateKeyframes[_translateEnd]).Y,
-                            t
-                        );
-                    }
-                    else
-                        return;
+                var currentSegment = FindKeyFrame(time, TransformModeTypes.TRANSLATE);
+                if (currentSegment is null)
+                    return;
 
-                    b.AnimX = localX;
-                    b.AnimY = localY;
+                FindSegment(time, TransformModeTypes.TRANSLATE);
+                double t = _interpolation.FindInterpolateParam(
+                    _translateEnd - _translateStart,
+                    time - _translateStart,
+                    currentSegment.Curve
+                );
+                if (
+                    _translateKeyframes.ContainsKey(_translateEnd)
+                    && _translateKeyframes.ContainsKey(_translateStart)
+                )
+                {
+                    localX = _interpolation.BaseInterpolation(
+                        ((TranslateKeyFrame)_translateKeyframes[_translateStart]).X,
+                        ((TranslateKeyFrame)_translateKeyframes[_translateEnd]).X,
+                        t
+                    );
+                    localY = _interpolation.BaseInterpolation(
+                        ((TranslateKeyFrame)_translateKeyframes[_translateStart]).Y,
+                        ((TranslateKeyFrame)_translateKeyframes[_translateEnd]).Y,
+                        t
+                    );
                 }
+                else
+                    return;
+
+                b.AnimX = localX;
+                b.AnimY = localY;
             }
         }
 
@@ -480,33 +485,32 @@ namespace PlumJsonAnimator.Models
                 return;
             }
 
-            if (_rotateKeyframes.ContainsKey(_rotateStart))
+            var currentSegment = FindKeyFrame(time, TransformModeTypes.ROTATE);
+            if (currentSegment is null)
+                return;
+
+            FindSegment(time, TransformModeTypes.ROTATE);
+
+            double t = _interpolation.FindInterpolateParam(
+                _rotateEnd - _rotateStart,
+                time - _rotateStart,
+                currentSegment.Curve
+            );
+
+            double interpolatedA = b.BaseA;
+            if (
+                _rotateKeyframes.ContainsKey(_rotateEnd) == true
+                && _rotateKeyframes.ContainsKey(_rotateStart) == true
+            )
             {
-                var currentSegment = _rotateKeyframes.Get(_rotateStart);
-
-                FindSegment(time, TransformModeTypes.ROTATE);
-
-                double t = _interpolation.FindInterpolateParam(
-                    _rotateEnd - _rotateStart,
-                    time - _rotateStart,
-                    currentSegment.Curve
+                interpolatedA = _interpolation.AngleInterpolation(
+                    ((RotateKeyFrame)_rotateKeyframes[_rotateStart]).Value,
+                    ((RotateKeyFrame)_rotateKeyframes[_rotateEnd]).Value,
+                    t
                 );
-
-                double interpolatedA = b.BaseA;
-                if (
-                    _rotateKeyframes.ContainsKey(_rotateEnd) == true
-                    && _rotateKeyframes.ContainsKey(_rotateStart) == true
-                )
-                {
-                    interpolatedA = _interpolation.AngleInterpolation(
-                        ((RotateKeyFrame)_rotateKeyframes[_rotateStart]).Value,
-                        ((RotateKeyFrame)_rotateKeyframes[_rotateEnd]).Value,
-                        t
-                    );
-                }
-
-                b.Rotate(interpolatedA);
             }
+
+            b.Rotate(interpolatedA);
         }
 
         /// <summary>
@@ -532,37 +536,37 @@ namespace PlumJsonAnimator.Models
             }
 
             {
-                if (_shearKeyframes.ContainsKey(_shearStart))
+                var currentSegment = FindKeyFrame(time, TransformModeTypes.SHEAR);
+                if (currentSegment is null)
+                    return;
+
+                FindSegment(time, TransformModeTypes.SHEAR);
+                double t = _interpolation.FindInterpolateParam(
+                    _shearEnd - _shearStart,
+                    time - _shearStart,
+                    currentSegment.Curve
+                );
+
+                if (
+                    _shearKeyframes.ContainsKey(_shearEnd)
+                    && _shearKeyframes.ContainsKey(_shearStart)
+                )
                 {
-                    var currentSegment = _shearKeyframes.Get(_shearStart);
-                    FindSegment(time, TransformModeTypes.SHEAR);
-                    double t = _interpolation.FindInterpolateParam(
-                        _shearEnd - _shearStart,
-                        time - _shearStart,
-                        currentSegment.Curve
+                    localX = _interpolation.BaseInterpolation(
+                        ((ShearKeyFrame)_shearKeyframes[_shearStart]).X,
+                        ((ShearKeyFrame)_shearKeyframes[_shearEnd]).X,
+                        t
                     );
-
-                    if (
-                        _shearKeyframes.ContainsKey(_shearEnd)
-                        && _shearKeyframes.ContainsKey(_shearStart)
-                    )
-                    {
-                        localX = _interpolation.BaseInterpolation(
-                            ((ShearKeyFrame)_shearKeyframes[_shearStart]).X,
-                            ((ShearKeyFrame)_shearKeyframes[_shearEnd]).X,
-                            t
-                        );
-                        localY = _interpolation.BaseInterpolation(
-                            ((ShearKeyFrame)_shearKeyframes[_shearStart]).Y,
-                            ((ShearKeyFrame)_shearKeyframes[_shearEnd]).Y,
-                            t
-                        );
-                    }
-                    else
-                        return;
-
-                    b.Shear(localX, localY);
+                    localY = _interpolation.BaseInterpolation(
+                        ((ShearKeyFrame)_shearKeyframes[_shearStart]).Y,
+                        ((ShearKeyFrame)_shearKeyframes[_shearEnd]).Y,
+                        t
+                    );
                 }
+                else
+                    return;
+
+                b.Shear(localX, localY);
             }
         }
 
@@ -589,37 +593,39 @@ namespace PlumJsonAnimator.Models
             }
 
             {
-                if (_scaleKeyframes.ContainsKey(_scaleStart))
+                var currentSegment = FindKeyFrame(time, TransformModeTypes.SCALE);
+                if (currentSegment is null)
+                    return;
+
+                FindSegment(time, TransformModeTypes.SCALE);
+                double t = _interpolation.FindInterpolateParam(
+                    _scaleEnd - _scaleStart,
+                    time - _scaleStart,
+                    currentSegment.Curve
+                );
+
+                if (
+                    _scaleKeyframes.ContainsKey(_scaleEnd)
+                    && _scaleKeyframes.ContainsKey(_scaleStart)
+                )
                 {
-                    var currentSegment = _scaleKeyframes.Get(_scaleStart);
-                    FindSegment(time, TransformModeTypes.SCALE);
-                    double t = _interpolation.FindInterpolateParam(
-                        _scaleEnd - _scaleStart,
-                        time - _scaleStart,
-                        currentSegment.Curve
+                    localX = _interpolation.BaseInterpolation(
+                        ((ScaleKeyFrame)_scaleKeyframes[_scaleStart]).X,
+                        ((ScaleKeyFrame)_scaleKeyframes[_scaleEnd]).X,
+                        t
                     );
-
-                    if (
-                        _scaleKeyframes.ContainsKey(_scaleEnd)
-                        && _scaleKeyframes.ContainsKey(_scaleStart)
-                    )
-                    {
-                        localX = _interpolation.BaseInterpolation(
-                            ((ScaleKeyFrame)_scaleKeyframes[_scaleStart]).X,
-                            ((ScaleKeyFrame)_scaleKeyframes[_scaleEnd]).X,
-                            t
-                        );
-                        localY = _interpolation.BaseInterpolation(
-                            ((ScaleKeyFrame)_scaleKeyframes[_scaleStart]).Y,
-                            ((ScaleKeyFrame)_scaleKeyframes[_scaleEnd]).Y,
-                            t
-                        );
-                    }
-                    else
-                        return;
-
-                    b.Scale(localX, localY);
+                    localY = _interpolation.BaseInterpolation(
+                        ((ScaleKeyFrame)_scaleKeyframes[_scaleStart]).Y,
+                        ((ScaleKeyFrame)_scaleKeyframes[_scaleEnd]).Y,
+                        t
+                    );
                 }
+                else
+                {
+                    return;
+                }
+
+                b.Scale(localX, localY);
             }
         }
 
