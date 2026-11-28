@@ -399,6 +399,8 @@ namespace PlumJsonAnimator.Models
                         b.BaseA = boneData.Rotation;
                         b.ShearX = boneData.ShearX;
                         b.ShearY = boneData.ShearY;
+                        b.ScaleX = boneData.ScaleX;
+                        b.ScaleY = boneData.ScaleY;
                         b.Parent = MainSkeleton.GetBoneByName(boneData.Parent);
                     }
                     bones.Remove(b.Name);
@@ -417,6 +419,8 @@ namespace PlumJsonAnimator.Models
                 b.BaseA = bone.Value.Rotation;
                 b.ShearX = bone.Value.ShearX;
                 b.ShearY = bone.Value.ShearY;
+                b.ScaleX = bone.Value.ScaleX;
+                b.ScaleY = bone.Value.ScaleY;
                 MainSkeleton.AddBone(b);
             }
 

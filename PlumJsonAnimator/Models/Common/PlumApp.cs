@@ -124,6 +124,7 @@ public class PlumApp
 
         RegenerateResult regenerateResult = _jsonCode.Regenerate(_globalState.CurrentProject, true);
         _globalState.JsonError.IsOk = regenerateResult.IsOk;
+        _globalState.JsonError.ErrorText = regenerateResult.Message;
 
         _historyManager.Clear();
     }

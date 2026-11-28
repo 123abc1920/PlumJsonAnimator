@@ -56,7 +56,7 @@ public partial class MainWindow : SukiWindow
             if (!viewModel.JsonErrorObj.IsOk)
             {
                 Popups.ShowPopup(
-                    viewModel.GetMessage(LocalizationConsts.REGENERATE_ERROR),
+                    viewModel.JsonErrorObj.ErrorText,
                     viewModel.GetMessage(LocalizationConsts.INFO_MESSAGE)
                 );
             }
