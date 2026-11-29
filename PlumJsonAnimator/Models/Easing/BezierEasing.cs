@@ -49,7 +49,7 @@ class BezierEasing : IEasing
             + 3.0 * (1.0 - u) * u * u * KeysMap[3]
             + u * u * u;
 
-        return resultedT;
+        return Math.Max(0, Math.Min(1, resultedT));
     }
 
     public void DrawLine(DrawingContext context, PointModel p1, PointModel p2, Brush brush)

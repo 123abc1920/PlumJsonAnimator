@@ -24,6 +24,6 @@ class LinearEasing : IEasing
 
     public double Ease(double t)
     {
-        return t;
+        return Math.Max(0, Math.Min(1, t));
     }
 }

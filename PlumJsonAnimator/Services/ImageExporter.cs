@@ -23,7 +23,7 @@ namespace PlumJsonAnimator.Services
     public class ImageExporter
     {
         public string ExportPath = "";
-        public Canvas? Canvas
+        public Control? Canvas
         {
             get => _globalState.Canvas;
             set
@@ -38,6 +38,10 @@ namespace PlumJsonAnimator.Services
         private GlobalState _globalState;
         private LocalizationService _localizationService;
         private CanvasRenderer _canvasRenderer;
+
+        private bool oldIsDrawBones;
+        private bool oldIsCaptureArea;
+        private bool oldIsBasePose;
 
         public ImageExporter(
             GlobalState globalState,
@@ -54,7 +58,7 @@ namespace PlumJsonAnimator.Services
         /// Catches canvas bitmap
         /// </summary>
         /// <param name="canvas">Canvas that contains graphics</param>
-        private RenderTargetBitmap CatchCanvas(Canvas? canvas)
+        private RenderTargetBitmap CatchCanvas(Control? canvas)
         {
             var captureBounds = _globalState.CaptureArea!.GetRect();
 
@@ -86,6 +90,24 @@ namespace PlumJsonAnimator.Services
 
         public event EventHandler<int>? ProgressChanged;
 
+        private void InvalidateUnnesseccories()
+        {
+            oldIsCaptureArea = _globalState.CaptureMode;
+            oldIsDrawBones = _globalState.DrawBones;
+            oldIsBasePose = _globalState.SetBasePos;
+
+            _globalState.CaptureMode = false;
+            _globalState.DrawBones = false;
+            _globalState.SetBasePos = false;
+        }
+
+        private void ValidateUnnesseccories()
+        {
+            _globalState.CaptureMode = oldIsCaptureArea;
+            _globalState.DrawBones = oldIsDrawBones;
+            _globalState.SetBasePos = oldIsBasePose;
+        }
+
         /// <summary>
         /// Exports animation into array of png images
         /// </summary>
@@ -107,6 +129,7 @@ namespace PlumJsonAnimator.Services
             }
 
             _canvasRenderer.LoopStop();
+            InvalidateUnnesseccories();
 
             project!.CurrentAnimation!.CurrentTime = start;
             double endTime = Math.Min(project.CurrentAnimation.MaxTime(), end);
@@ -118,6 +141,8 @@ namespace PlumJsonAnimator.Services
 
             _globalState.CurrentProject.CurrentAnimation.SetupBones();
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
+            var selectedItem = _globalState.SelectedItem;
+            _globalState.SelectedItem = null;
 
             while (project.CurrentAnimation.CurrentTime <= endTime)
             {
@@ -153,6 +178,8 @@ namespace PlumJsonAnimator.Services
 
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
             _canvasRenderer.LoopStart();
+            _globalState.SelectedItem = selectedItem;
+            ValidateUnnesseccories();
 
             ProgressChanged?.Invoke(this, 0);
             return ExportResult.SUCCESS;
@@ -179,6 +206,7 @@ namespace PlumJsonAnimator.Services
             }
 
             _canvasRenderer.LoopStop();
+            InvalidateUnnesseccories();
 
             project!.CurrentAnimation!.CurrentTime = start;
             double endTime = Math.Min(project.CurrentAnimation.MaxTime(), end);
@@ -190,6 +218,8 @@ namespace PlumJsonAnimator.Services
 
             _globalState.CurrentProject.CurrentAnimation.SetupBones();
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
+            var selectedItem = _globalState.SelectedItem;
+            _globalState.SelectedItem = null;
 
             while (project.CurrentAnimation.CurrentTime <= endTime)
             {
@@ -225,6 +255,8 @@ namespace PlumJsonAnimator.Services
 
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
             _canvasRenderer.LoopStart();
+            _globalState.SelectedItem = selectedItem;
+            ValidateUnnesseccories();
 
             ProgressChanged?.Invoke(this, 0);
             return ExportResult.SUCCESS;
@@ -260,6 +292,7 @@ namespace PlumJsonAnimator.Services
             if (File.Exists(outputFile))
             {
                 _canvasRenderer.LoopStop();
+                InvalidateUnnesseccories();
 
                 project!.CurrentAnimation!.CurrentTime = start;
                 double endTime = Math.Min(project.CurrentAnimation.MaxTime(), end);
@@ -267,11 +300,12 @@ namespace PlumJsonAnimator.Services
                 var totalFrames = (int)((endTime - start) * _globalState.FPS) + 1;
                 int frameCount = 0;
 
-                List<SixLabors.ImageSharp.Image<Rgba32>> frames =
-                    new List<SixLabors.ImageSharp.Image<Rgba32>>();
+                List<Image<Rgba32>> frames = new List<Image<Rgba32>>();
 
                 _globalState.CurrentProject.CurrentAnimation.SetupBones();
                 _canvasRenderer.RedrawCanvas(Canvas, false, false);
+                var selectedItem = _globalState.SelectedItem;
+                _globalState.SelectedItem = null;
 
                 while (project.CurrentAnimation.CurrentTime <= endTime)
                 {
@@ -339,12 +373,15 @@ namespace PlumJsonAnimator.Services
 
                 _canvasRenderer.RedrawCanvas(Canvas, false, false);
                 _canvasRenderer.LoopStart();
+                _globalState.SelectedItem = selectedItem;
+                ValidateUnnesseccories();
 
                 ProgressChanged?.Invoke(this, 0);
                 return ExportResult.SUCCESS;
             }
 
             ProgressChanged?.Invoke(this, 0);
+            ValidateUnnesseccories();
             return ExportResult.NO_FOLDER;
         }
 
@@ -371,20 +408,25 @@ namespace PlumJsonAnimator.Services
             }
 
             _canvasRenderer.LoopStop();
+            InvalidateUnnesseccories();
 
             project!.CurrentAnimation!.CurrentTime = start;
             _globalState.CurrentProject.CurrentAnimation.SetupBones();
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
+            var selectedItem = _globalState.SelectedItem;
+            _globalState.SelectedItem = null;
 
             Canvas!.Measure(new Avalonia.Size(double.PositiveInfinity, double.PositiveInfinity));
-            Canvas!.Arrange(new Avalonia.Rect(Canvas.Bounds.Size));
+            Canvas!.Arrange(new Rect(Canvas.Bounds.Size));
 
             using (var testBitmap = CatchCanvas(Canvas))
             {
                 if (testBitmap == null)
                 {
                     _canvasRenderer.LoopStart();
+                    _globalState.SelectedItem = selectedItem;
                     ProgressChanged?.Invoke(this, 0);
+                    ValidateUnnesseccories();
                     return ExportResult.FFMPEG_ERROR;
                 }
 
@@ -395,7 +437,9 @@ namespace PlumJsonAnimator.Services
                 if (width <= 0 || height <= 0)
                 {
                     _canvasRenderer.LoopStart();
+                    _globalState.SelectedItem = selectedItem;
                     ProgressChanged?.Invoke(this, 0);
+                    ValidateUnnesseccories();
                     return ExportResult.FFMPEG_ERROR;
                 }
 
@@ -520,12 +564,14 @@ namespace PlumJsonAnimator.Services
 
                 _canvasRenderer.RedrawCanvas(Canvas, false, false);
                 _canvasRenderer.LoopStart();
+                _globalState.SelectedItem = selectedItem;
 
                 if (!process.WaitForExit(10000))
                 {
                     process.Kill();
                     Console.WriteLine("FFmpeg timeout");
                     ProgressChanged?.Invoke(this, 0);
+                    ValidateUnnesseccories();
                     return ExportResult.FFMPEG_ERROR;
                 }
 
@@ -538,11 +584,13 @@ namespace PlumJsonAnimator.Services
                 )
                 {
                     ProgressChanged?.Invoke(this, 0);
+                    ValidateUnnesseccories();
                     return ExportResult.SUCCESS;
                 }
                 else
                 {
                     ProgressChanged?.Invoke(this, 0);
+                    ValidateUnnesseccories();
                     return ExportResult.FFMPEG_ERROR;
                 }
             }
