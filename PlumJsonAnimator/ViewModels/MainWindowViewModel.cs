@@ -7,7 +7,7 @@ using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.CustomUIElements;
 using PlumJsonAnimator.Models.TransformModes;
 using PlumJsonAnimator.Common.Factories;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.Resources;
 using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Services;

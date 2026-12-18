@@ -1,6 +1,6 @@
 using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 
 namespace PlumJsonAnimator.Models.TransformModes;
 

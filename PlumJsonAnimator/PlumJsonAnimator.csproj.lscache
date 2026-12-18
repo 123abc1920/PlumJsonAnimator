@@ -114,6 +114,7 @@ Common/
   ICommand.cs
   IEasing.cs
   IHistory.cs
+  IKeyframeType.cs
   INotifyable.cs
   IPresentable.cs
   IRenamable.cs
@@ -143,7 +144,11 @@ Models/
   BezierEasing.cs
   LinearEasing.cs
   SteppedEasing.cs
- KeyFrames/AnimTransformations.cs
+ KeyFrames/
+  RotateKeyframe.cs
+  ScaleKeyframe.cs
+  ShearKeyframe.cs
+  TranslateKeyframe.cs
  Resources/
   ImageRes.cs
   Res.cs

@@ -3,7 +3,7 @@ using Avalonia.Media;
 using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Models.Common;
 
-namespace PlumJsonAnimator.Models.Interfaces;
+namespace PlumJsonAnimator.Common.Interfaces;
 
 public interface IEasing
 {

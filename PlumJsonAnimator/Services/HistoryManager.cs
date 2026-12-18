@@ -8,7 +8,7 @@ public class HistoryManager
     private readonly DoneHistory _done = new DoneHistory();
     private readonly UndoneHistory _undone = new UndoneHistory();
 
-    public void DoCommand(ICommand command)
+    public void DoCommand(IPlumCommand command)
     {
         command.Execute();
 
@@ -18,14 +18,14 @@ public class HistoryManager
 
     public void Undo()
     {
-        ICommand? command = _done.GetLast();
+        IPlumCommand? command = _done.GetLast();
         command?.Undo();
         _undone.Add(command);
     }
 
     public void Redo()
     {
-        ICommand? command = _undone.GetLast();
+        IPlumCommand? command = _undone.GetLast();
         command?.Execute();
         _done.Add(command);
     }

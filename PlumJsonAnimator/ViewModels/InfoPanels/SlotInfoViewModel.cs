@@ -5,7 +5,7 @@ using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Constants.Command;
 using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Models.Attachments;
 using PlumJsonAnimator.Services;

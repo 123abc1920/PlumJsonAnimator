@@ -6,7 +6,7 @@ using Newtonsoft.Json;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.DTO;
 using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.Views;
 using ReactiveUI;

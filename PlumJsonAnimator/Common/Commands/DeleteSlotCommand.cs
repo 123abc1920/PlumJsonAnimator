@@ -5,7 +5,7 @@ using PlumJsonAnimator.Models.AppEntities;
 
 namespace PlumJsonAnimator.Common.Commands;
 
-class DeleteSlotCommand : ICommand
+class DeleteSlotCommand : IPlumCommand
 {
     private readonly Slot _slot;
     private readonly Project _project;

@@ -1,4 +1,4 @@
-namespace PlumJsonAnimator.Models.Interfaces
+namespace PlumJsonAnimator.Common.Interfaces
 {
     /// <summary>
     /// Interface for al objects which can be renamed from UI

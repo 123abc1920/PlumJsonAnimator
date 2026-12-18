@@ -7,7 +7,7 @@ using PlumJsonAnimator.Models.AppEntities;
 
 namespace PlumJsonAnimator.Common.Commands;
 
-class DropImageToBoneCommand : ICommand
+class DropImageToBoneCommand : IPlumCommand
 {
     private readonly Bone _selectedBone;
     private readonly Project _project;

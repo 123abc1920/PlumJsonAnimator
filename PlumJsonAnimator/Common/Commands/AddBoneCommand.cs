@@ -4,7 +4,7 @@ using PlumJsonAnimator.Models.AppEntities;
 
 namespace PlumJsonAnimator.Common.Commands;
 
-class AddBoneCommand : ICommand
+class AddBoneCommand : IPlumCommand
 {
     private readonly Bone _selectedBone;
     private readonly Project _project;

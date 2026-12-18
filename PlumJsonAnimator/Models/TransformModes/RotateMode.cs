@@ -1,7 +1,7 @@
 using System;
 using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.SkeletonEntities;
 
 namespace PlumJsonAnimator.Models.TransformModes;

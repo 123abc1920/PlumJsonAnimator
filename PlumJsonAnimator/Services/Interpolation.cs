@@ -1,4 +1,4 @@
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 
 namespace PlumJsonAnimator.Services;
 

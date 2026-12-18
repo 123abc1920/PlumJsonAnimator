@@ -1,7 +1,7 @@
 using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Models.Common;
 using PlumJsonAnimator.Common.Factories;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.Common.States;
 

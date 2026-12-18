@@ -4,7 +4,7 @@ using PlumJsonAnimator.Models.AppEntities;
 
 namespace PlumJsonAnimator.Common.Commands;
 
-class AddSkinCommand : ICommand
+class AddSkinCommand : IPlumCommand
 {
     private readonly Project _project;
     private Skin _addedSkin;

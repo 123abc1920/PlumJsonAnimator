@@ -11,7 +11,7 @@ using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Attachments;
 using PlumJsonAnimator.Models.Common;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.Resources;
 using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Models.TransformModes;

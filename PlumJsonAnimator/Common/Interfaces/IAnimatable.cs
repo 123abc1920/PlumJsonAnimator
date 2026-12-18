@@ -1,4 +1,4 @@
-namespace PlumJsonAnimator.Models.Interfaces;
+namespace PlumJsonAnimator.Common.Interfaces;
 
 public interface IAnimatable
 {

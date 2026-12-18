@@ -5,7 +5,7 @@ namespace PlumJsonAnimator.Common.Histories;
 
 class DoneHistory : IHistory
 {
-    public IReadOnlyCollection<ICommand> GetAll()
+    public IReadOnlyCollection<IPlumCommand> GetAll()
     {
         return _commands;
     }

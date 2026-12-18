@@ -4,7 +4,7 @@ using PlumJsonAnimator.Models.AppEntities;
 
 namespace PlumJsonAnimator.Common.Commands;
 
-class AddAnimationCommand : ICommand
+class AddAnimationCommand : IPlumCommand
 {
     private readonly Project _project;
     private Animation _addedAnimation;

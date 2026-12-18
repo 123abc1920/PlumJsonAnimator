@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Models;
 using PlumJsonAnimator.Common.Factories;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.AppEntities;

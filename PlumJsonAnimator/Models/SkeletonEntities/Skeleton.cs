@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Media;
 using Newtonsoft.Json;
 using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Services;
 
 namespace PlumJsonAnimator.Models.SkeletonEntities

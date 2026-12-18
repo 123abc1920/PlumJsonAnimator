@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 using PlumJsonAnimator.Models.Common;
 using PlumJsonAnimator.Models.TransformModes;
 using PlumJsonAnimator.Common.Factories;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Enums;

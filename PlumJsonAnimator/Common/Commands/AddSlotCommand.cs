@@ -4,7 +4,7 @@ using PlumJsonAnimator.Models.AppEntities;
 
 namespace PlumJsonAnimator.Common.Commands;
 
-class AddSlotCommand : ICommand
+class AddSlotCommand : IPlumCommand
 {
     private readonly Slot _slot;
     private readonly Project _project;

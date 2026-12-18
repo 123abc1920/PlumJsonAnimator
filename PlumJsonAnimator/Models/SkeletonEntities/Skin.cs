@@ -3,7 +3,7 @@ using System.Linq;
 using Avalonia.Media;
 using Newtonsoft.Json;
 using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.Resources;
 using PlumJsonAnimator.Models.Attachments;
 

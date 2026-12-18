@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using Avalonia.Controls;
 using Newtonsoft.Json;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 
 // TODO: setup animation key frame when 1 keyframe
 namespace PlumJsonAnimator.Services

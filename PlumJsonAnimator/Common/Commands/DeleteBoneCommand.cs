@@ -35,7 +35,7 @@ public class SlotAttach
     }
 }
 
-class DeleteBoneCommand : ICommand
+class DeleteBoneCommand : IPlumCommand
 {
     private readonly Bone _selectedBone;
     private readonly Project? _project;

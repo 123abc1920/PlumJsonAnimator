@@ -1,9 +1,9 @@
 using PlumJsonAnimator.Common.Interfaces;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 
 namespace PlumJsonAnimator.Common.Commands;
 
-class RenameCommand : ICommand
+class RenameCommand : IPlumCommand
 {
     private readonly IRenamable _renamableObject;
     private readonly string _oldName;

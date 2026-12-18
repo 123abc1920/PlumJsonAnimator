@@ -2,7 +2,7 @@ using System.IO;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Services;
 
 // TODO: fix Name GetName SetName

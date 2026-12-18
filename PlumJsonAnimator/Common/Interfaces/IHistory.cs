@@ -5,10 +5,10 @@ namespace PlumJsonAnimator.Common.Interfaces;
 
 abstract class IHistory
 {
-    protected LinkedList<ICommand> _commands = new LinkedList<ICommand>();
+    protected LinkedList<IPlumCommand> _commands = new LinkedList<IPlumCommand>();
     private readonly int MAX_CAPACITY = Consts.MAX_HISTORY_CAPACITY;
 
-    public void Add(ICommand? command)
+    public void Add(IPlumCommand? command)
     {
         if (command == null)
             return;
@@ -21,12 +21,12 @@ abstract class IHistory
         }
     }
 
-    public ICommand? GetLast()
+    public IPlumCommand? GetLast()
     {
         if (_commands.Count == 0)
             return null;
 
-        ICommand lastCommand = _commands.Last!.Value;
+        IPlumCommand lastCommand = _commands.Last!.Value;
         _commands.RemoveLast();
         return lastCommand;
     }

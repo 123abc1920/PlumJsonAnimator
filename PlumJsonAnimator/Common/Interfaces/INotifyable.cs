@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace PlumJsonAnimator.Models.Interfaces
+namespace PlumJsonAnimator.Common.Interfaces
 {
     /// <summary>
     /// Interface for all observable objects

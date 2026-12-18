@@ -1,5 +1,5 @@
 using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Common.Enums;
 

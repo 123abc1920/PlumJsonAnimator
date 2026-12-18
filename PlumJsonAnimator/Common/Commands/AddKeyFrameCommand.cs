@@ -1,12 +1,12 @@
 using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.Common;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.SkeletonEntities;
 
 namespace PlumJsonAnimator.Common.Commands;
 
-class AddKeyFrameCommand : ICommand
+class AddKeyFrameCommand : IPlumCommand
 {
     private readonly Animation _animation;
     private readonly Bone _bone;

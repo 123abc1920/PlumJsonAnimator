@@ -37,7 +37,7 @@ public class BoneStatus
     }
 }
 
-public class ChangeBoneStatusCommand : ICommand
+public class ChangeBoneStatusCommand : IPlumCommand
 {
     private readonly Bone _bone;
     private readonly BoneStatus _oldStatus;

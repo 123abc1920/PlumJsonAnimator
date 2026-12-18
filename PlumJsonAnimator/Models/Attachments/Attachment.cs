@@ -1,7 +1,7 @@
 using Avalonia.Media;
 using PlumJsonAnimator.Common.Converters;
 using PlumJsonAnimator.Common.DTO;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Views;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;

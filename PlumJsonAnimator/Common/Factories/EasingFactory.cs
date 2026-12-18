@@ -1,6 +1,6 @@
 using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Models.Easing;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 
 namespace PlumJsonAnimator.Common.Factories;
 

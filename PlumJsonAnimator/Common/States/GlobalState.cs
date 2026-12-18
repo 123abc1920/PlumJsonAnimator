@@ -9,7 +9,7 @@ using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Models;
 using PlumJsonAnimator.Models.AppEntities;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Services;
 

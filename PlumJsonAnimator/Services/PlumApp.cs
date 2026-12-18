@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Common.Commands;
 using PlumJsonAnimator.Common.Factories;
-using PlumJsonAnimator.Models.Interfaces;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.Resources;
 using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Models.Attachments;

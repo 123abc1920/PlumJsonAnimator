@@ -5,7 +5,7 @@ using PlumJsonAnimator.Models.SkeletonEntities;
 
 namespace PlumJsonAnimator.Common.Commands;
 
-class DeleteKeyFrameCommand : ICommand
+class DeleteKeyFrameCommand : IPlumCommand
 {
     private readonly Animation _animation;
     private readonly Bone _bone;

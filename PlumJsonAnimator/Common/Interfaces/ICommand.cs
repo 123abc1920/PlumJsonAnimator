@@ -1,6 +1,6 @@
 namespace PlumJsonAnimator.Common.Interfaces;
 
-public interface ICommand
+public interface IPlumCommand
 {
     void Execute();
     void Undo();
