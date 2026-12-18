@@ -1,5 +1,4 @@
 using PlumJsonAnimator.Common.Interfaces;
-using PlumJsonAnimator.Common.Interfaces;
 
 namespace PlumJsonAnimator.Common.Commands;
 

@@ -285,6 +285,7 @@ public class Animation : INotifyable
     /// <param name="b">Bone that has to be moved</param>
     /// <param name="x">Target x coordinate</param>
     /// <param name="y">Target y coordinate</param>
+    /// <param name="easing">Easing type object</param>
     public void TranslateBone(Bone b, double? x, double? y, IEasing easing)
     {
         if (b != null && x != null && y != null)
@@ -301,6 +302,7 @@ public class Animation : INotifyable
     /// <param name="x">Target x coordinate</param>
     /// <param name="y">Target y coordinate</param>
     /// <param name="currTime">Target time</param>
+    /// <param name="easing">Easing type object</param>
     public void TranslateBone(Bone b, double? x, double? y, double? currTime, IEasing easing)
     {
         if (b != null && x != null && y != null && currTime != null)
@@ -316,6 +318,7 @@ public class Animation : INotifyable
     /// </summary>
     /// <param name="b">Bone that has to be moved</param>
     /// <param name="value">Target angle</param>
+    /// <param name="easing">Easing type object</param>
     public void RotateBone(Bone b, double? value, IEasing easing)
     {
         if (b != null && value != null)
@@ -371,6 +374,7 @@ public class Animation : INotifyable
     /// <param name="b">Bone that has to be moved</param>
     /// <param name="value">Target angle</param>
     /// <param name="currTime">Target time</param>
+    /// <param name="easing">Easing type object</param>
     public void RotateBone(Bone b, double? value, double? currTime, IEasing easing)
     {
         if (b != null && value != null && currTime != null)
@@ -402,6 +406,7 @@ public class Animation : INotifyable
     /// <param name="b">Bone</param>
     /// <param name="type">Current transform type</param>
     /// <param name="time">Current time</param>
+    /// <param name="easing">Easing type object</param>
     public void AddKeyFrame(Bone b, TransformModeTypes type, double time, IEasing easing)
     {
         if (b != null && type != TransformModeTypes.NO)

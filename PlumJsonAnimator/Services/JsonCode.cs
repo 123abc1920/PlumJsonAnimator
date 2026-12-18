@@ -185,6 +185,7 @@ public class JsonCode
     /// Regenerates bones from json
     /// </summary>
     /// <param name="bones">Dictionary with bones data. The keys are bones names, values are bones jsonifyed data.</param>
+    /// <example>
     /// ValidResult result=regenerateBones(bones);
     /// if (!result.IsOk)
     /// {
@@ -271,6 +272,7 @@ public class JsonCode
     /// Regenerates slots from json
     /// </summary>
     /// <param name="slots">Dictionary with slots data. The keys are slots names, values are slots jsonifyed data.</param>
+    /// <example>
     /// ValidResult result=regenerateSlots(slots);
     /// if (!result.IsOk)
     /// {
@@ -313,6 +315,7 @@ public class JsonCode
     /// Regenerates skins from json
     /// </summary>
     /// <param name="skins">Dictionary with skins data. The keys are skins names, values are skins jsonifyed data.</param>
+    /// <example>
     /// ValidResult result=regenerateSkins(skins);
     /// if (!result.IsOk)
     /// {

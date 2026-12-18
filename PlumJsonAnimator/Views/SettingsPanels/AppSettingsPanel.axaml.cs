@@ -37,8 +37,8 @@ namespace PlumJsonAnimator.Views
                     Lang = viewModel.CurrentLang,
                     Theme = viewModel.CurrentTheme,
                     Ffmpeg = viewModel.FfmpegPath,
-                    CaptureX = ((int)rect.X == null) ? 0 : (int)rect.X,
-                    CaptureY = ((int)rect.Y == null) ? 0 : (int)rect.Y,
+                    CaptureX = (int)rect.X,
+                    CaptureY = (int)rect.Y,
                     CaptureWidth = (int)rect.Width,
                     CaptureHeight = (int)rect.Height,
                 };

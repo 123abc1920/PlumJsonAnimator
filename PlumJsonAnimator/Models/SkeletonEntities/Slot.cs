@@ -330,7 +330,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
             DrawSlotSelection(context);
         }
 
-        public new SlotData GenerateJSONData()
+        public SlotData GenerateJSONData()
         {
             return new SlotData
             {
@@ -340,7 +340,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
             };
         }
 
-        public new string GenerateCode()
+        public string GenerateCode()
         {
             return JsonConvert.SerializeObject(GenerateJSONData(), _globalState.jsonSettings);
         }
@@ -349,7 +349,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         /// Sets name to IRenamble object
         /// </summary>
         /// <param name="name">New name</param>
-        public new void SetName(string? name)
+        public void SetName(string? name)
         {
             if (_globalState.CurrentProject.IsUniqSlot(name))
             {
@@ -370,7 +370,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
             return;
         }
 
-        public new string GetName
+        public string GetName
         {
             get => Name;
             set

@@ -1,7 +1,5 @@
 using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Common.Interfaces;
-using PlumJsonAnimator.Models.Common;
-using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.SkeletonEntities;
 
 namespace PlumJsonAnimator.Common.Commands;

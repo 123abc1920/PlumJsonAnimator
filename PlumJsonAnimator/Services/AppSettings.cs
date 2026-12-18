@@ -33,10 +33,7 @@ namespace PlumJsonAnimator.Services
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "PlumJsonAnimator"
             );
-            AppSettingsFile = Path.Combine(
-                AppSettingsPath,
-                $"settings{_globalState.ProgramExt}"
-            );
+            AppSettingsFile = Path.Combine(AppSettingsPath, $"settings{_globalState.ProgramExt}");
 
             _appSettings = new AppSettingsData()
             {
@@ -188,10 +185,10 @@ namespace PlumJsonAnimator.Services
         public CaptureArea CreateCaptureArea(int canvasWidth, int canvasHeight)
         {
             return new CaptureArea(
-                _appSettings!.CaptureX > 0 ? _appSettings.CaptureX : 0,
-                _appSettings.CaptureY > 0 ? _appSettings.CaptureY : 0,
-                _appSettings.CaptureWidth > 0 ? _appSettings.CaptureWidth : canvasWidth,
-                _appSettings.CaptureHeight > 0 ? _appSettings.CaptureHeight : canvasHeight,
+                _appSettings.CaptureX > 0 ? _appSettings.CaptureX.Value : 0,
+                _appSettings.CaptureY > 0 ? _appSettings.CaptureY.Value : 0,
+                _appSettings.CaptureWidth > 0 ? _appSettings.CaptureWidth.Value : canvasWidth,
+                _appSettings.CaptureHeight > 0 ? _appSettings.CaptureHeight.Value : canvasHeight,
                 this
             );
         }
@@ -218,15 +215,15 @@ namespace PlumJsonAnimator.Services
         public string Ffmpeg { get; set; } = "";
 
         [JsonProperty("capture_x")]
-        public int CaptureX { get; set; } = 0;
+        public int? CaptureX { get; set; } = 0;
 
         [JsonProperty("capture_y")]
-        public int CaptureY { get; set; } = 0;
+        public int? CaptureY { get; set; } = 0;
 
         [JsonProperty("capture_width")]
-        public int CaptureWidth { get; set; }
+        public int? CaptureWidth { get; set; }
 
         [JsonProperty("capture_height")]
-        public int CaptureHeight { get; set; }
+        public int? CaptureHeight { get; set; }
     }
 }
