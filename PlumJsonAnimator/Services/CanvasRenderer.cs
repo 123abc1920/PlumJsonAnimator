@@ -1,8 +1,7 @@
 using System;
 using Avalonia.Controls;
-using Avalonia.Media;
 using Avalonia.Threading;
-using PlumJsonAnimator.Common.Constants;
+using PlumJsonAnimator.Common.States;
 using static PlumJsonAnimator.Services.JsonCode;
 
 namespace PlumJsonAnimator.Services;

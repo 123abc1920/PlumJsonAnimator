@@ -1,10 +1,9 @@
 using System.Threading.Tasks;
-using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Common.Dialogs;
-using PlumJsonAnimator.Models;
-using PlumJsonAnimator.Models.Common;
-using PlumJsonAnimator.Models.Factories;
+using PlumJsonAnimator.Common.PopupWindows;
+using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Services;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Common.Enums;
 
 namespace PlumJsonAnimator.ViewModels;
 

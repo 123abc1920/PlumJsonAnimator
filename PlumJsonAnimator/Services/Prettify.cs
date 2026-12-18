@@ -1,7 +1,7 @@
 using System;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using PlumJsonAnimator.Common.Constants;
+using PlumJsonAnimator.Common.States;
 
 // TODO: remove repitition with get error context
 namespace PlumJsonAnimator.Services

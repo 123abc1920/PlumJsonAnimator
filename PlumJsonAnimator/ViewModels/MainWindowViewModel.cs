@@ -1,19 +1,18 @@
 ﻿using System;
 using System.Windows.Input;
 using Avalonia.Controls;
-using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Constants.Command;
-using PlumJsonAnimator.Common.Dialogs;
+using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Common.Timeline;
-using PlumJsonAnimator.Models;
-using PlumJsonAnimator.Models.Common;
-using PlumJsonAnimator.Models.Common.TransformModes;
-using PlumJsonAnimator.Models.Factories;
+using PlumJsonAnimator.Common.CustomUIElements;
+using PlumJsonAnimator.Models.TransformModes;
+using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Models.Interfaces;
 using PlumJsonAnimator.Models.Resources;
-using PlumJsonAnimator.Models.SkeletonNameSpace;
+using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Services;
+using PlumJsonAnimator.Common.Enums;
+using PlumJsonAnimator.Models.AppEntities;
 
 namespace PlumJsonAnimator.ViewModels;
 
@@ -342,7 +341,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         globalState.PropertyChanged += (s, e) =>
         {
-            if (e.PropertyName == nameof(Common.Constants.GlobalState.LastSaveTime))
+            if (e.PropertyName == nameof(GlobalState.LastSaveTime))
                 base.OnPropertyChanged(nameof(LastSaveTime));
         };
 

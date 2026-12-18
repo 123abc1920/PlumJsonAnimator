@@ -3,10 +3,11 @@ using System.Linq;
 using System.Windows.Input;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Constants.Command;
-using PlumJsonAnimator.Models.Factories;
+using PlumJsonAnimator.Common.Factories;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Interfaces;
-using PlumJsonAnimator.Models.SkeletonNameSpace;
-using PlumJsonAnimator.Models.SkeletonNameSpace.Attachments;
+using PlumJsonAnimator.Models.SkeletonEntities;
+using PlumJsonAnimator.Models.Attachments;
 using PlumJsonAnimator.Services;
 using ReactiveUI;
 

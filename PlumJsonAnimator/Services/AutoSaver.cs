@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using PlumJsonAnimator.Common.Constants;
+using PlumJsonAnimator.Common.States;
 
 namespace PlumJsonAnimator.Services;
 

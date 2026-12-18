@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Avalonia.Media;
+using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Models.Common;
 
 namespace PlumJsonAnimator.Models.Interfaces;

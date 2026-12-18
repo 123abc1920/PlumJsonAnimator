@@ -4,9 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
-using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Models;
-using PlumJsonAnimator.Models.Factories;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Models.AppEntities;
 using PlumJsonAnimator.Models.Resources;
 
 namespace PlumJsonAnimator.Services

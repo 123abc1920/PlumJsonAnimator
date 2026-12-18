@@ -1,5 +1,5 @@
 using Avalonia.Media;
-using PlumJsonAnimator.Models.DTO;
+using PlumJsonAnimator.Common.DTO;
 using PlumJsonAnimator.Views;
 
 namespace PlumJsonAnimator.Models.Interfaces;

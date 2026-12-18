@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Newtonsoft.Json;
-using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Models;
-using PlumJsonAnimator.Models.SkeletonNameSpace;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Models.AppEntities;
+using PlumJsonAnimator.Models.SkeletonEntities;
 
 // TODO: replace repetitions
 // TODO: Logging

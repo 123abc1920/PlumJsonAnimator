@@ -1,6 +1,6 @@
 using PlumJsonAnimator.Common;
 using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Models.DTO;
+using PlumJsonAnimator.Common.DTO;
 using PlumJsonAnimator.Services;
 
 namespace PlumJsonAnimator.Views;

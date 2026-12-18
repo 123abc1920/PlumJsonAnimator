@@ -1,12 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using PlumJsonAnimator.Common;
 using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Models.DTO;
+using PlumJsonAnimator.Common.DTO;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Resources;
-using PlumJsonAnimator.Models.SkeletonNameSpace;
-using PlumJsonAnimator.Models.SkeletonNameSpace.Attachments;
+using PlumJsonAnimator.Models.SkeletonEntities;
+using PlumJsonAnimator.Models.Attachments;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.ViewModels;
 

@@ -1,10 +1,10 @@
-using PlumJsonAnimator.Common;
-using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Models.Factories;
-using PlumJsonAnimator.Models.SkeletonNameSpace;
+using PlumJsonAnimator.Common.Converters;
+using PlumJsonAnimator.Common.Factories;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Services;
 
-namespace PlumJsonAnimator.Models.DTO;
+namespace PlumJsonAnimator.Common.DTO;
 
 public class InfoPanelDTO
 {

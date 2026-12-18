@@ -3,7 +3,7 @@ using Avalonia.Input;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Constants.Command;
 using PlumJsonAnimator.Models.Resources;
-using PlumJsonAnimator.Models.SkeletonNameSpace.Attachments;
+using PlumJsonAnimator.Models.Attachments;
 using ReactiveUI;
 
 namespace PlumJsonAnimator.ViewModels;

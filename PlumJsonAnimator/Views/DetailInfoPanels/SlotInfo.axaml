@@ -2,7 +2,7 @@
     x:Class="PlumJsonAnimator.Views.SlotInfo"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:attachments="clr-namespace:PlumJsonAnimator.Models.SkeletonNameSpace.Attachments;assembly=PlumJsonAnimator"
+    xmlns:attachments="clr-namespace:PlumJsonAnimator.Models.Attachments;assembly=PlumJsonAnimator"
     xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
     xmlns:suki="clr-namespace:SukiUI.Controls;assembly=SukiUI"
     xmlns:viewModels="clr-namespace:PlumJsonAnimator.ViewModels"

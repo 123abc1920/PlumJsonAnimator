@@ -1,4 +1,4 @@
-using PlumJsonAnimator.Common.Constants;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Services;
 
 namespace PlumJsonAnimator.Models.Resources;

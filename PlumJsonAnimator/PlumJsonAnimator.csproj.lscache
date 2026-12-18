@@ -64,106 +64,105 @@ TemporaryDependencyNodeTargetIdentifier=net9.0
 
 [sourceFiles]
 Common/
+ Commands/
+  AddAnimationCommand.cs
+  AddBoneCommand.cs
+  AddKeyFrameCommand.cs
+  AddSkinCommand.cs
+  AddSlotCommand.cs
+  ChangeBoneStatusCommand.cs
+  DeleteAnimationCommand.cs
+  DeleteBoneCommand.cs
+  DeleteKeyFrameCommand.cs
+  DeleteSkinCommand.cs
+  DeleteSlotCommand.cs
+  DropImageToBoneCommand.cs
+  RenameCommand.cs
  Constants/
   AppColors.cs
   Command.cs
   Consts.cs
   Counter.cs
-  GlobalState.cs
-  TransformModeFactory.cs
  Converters/
   AnimationConverter.cs
+  AttachmentTypeConverter.cs
   DoubleConverter.cs
+  EasingConverter.cs
   EasingTypeToBoolConverter.cs
   StringToBoolConverter.cs
- Dialogs/
-  Dialogs.cs
-  Popups.cs
+ CustomUIElements/
+  MainCanvas.cs
+  TimeLineControl.cs
+  TimeLineTrack.cs
  DTO/InfoPanelDTO.cs
+ Enums/
+  EasingTypes.cs
+  ExportResult.cs
+  TransformModeTypes.cs
  Factories/
   AttachmentFactory.cs
   EasingFactory.cs
   InfoPanelFactory.cs
   ResFactory.cs
+  TransformModeFactory.cs
   ViewModelFactory.cs
+ Histories/
+  DoneHistory.cs
+  UndoneHistory.cs
  Interfaces/
   IAnimatable.cs
+  ICommand.cs
   IEasing.cs
+  IHistory.cs
   INotifyable.cs
   IPresentable.cs
   IRenamable.cs
- States/PanelsState.cs
- TimeLine/
-  MainCanvas.cs
-  TimeLineControl.cs
-  TimeLineTrack.cs
+ PopupWindows/
+  Dialogs.cs
+  Popups.cs
+ States/
+  GlobalState.cs
+  PanelsState.cs
 Models/
- Commands/
-  Implementations/
-   Commands/
-    AddAnimationCommand.cs
-    AddBoneCommand.cs
-    AddKeyFrameCommand.cs
-    AddSkinCommand.cs
-    AddSlotCommand.cs
-    ChangeBoneStatusCommand.cs
-    DeleteAnimationCommand.cs
-    DeleteBoneCommand.cs
-    DeleteKeyFrameCommand.cs
-    DeleteSkinCommand.cs
-    DeleteSlotCommand.cs
-    DropImageToBoneCommand.cs
-    RenameCommand.cs
-   Histories/
-    DoneHistory.cs
-    UndoneHistory.cs
-  Interfaces/
-   ICommand.cs
-   IHistory.cs
+ AppEntities/
+  CaptureArea.cs
+  JsonError.cs
+  Project.cs
+  ProjectSettings.cs
+ Attachments/
+  Attachment.cs
+  AttachmentData.cs
+  AttachmentDTO.cs
+  AttachmentTypes.cs
+  ClipAttachment.cs
+  RegionAttachment.cs
  Common/
-  TransformModes/
-   Mode.cs
-   NoMode.cs
-   RotateMode.cs
-   ScaleMode.cs
-   ShearMode.cs
-   TransformMode.cs
-  AnimTransformations.cs
-  AttachmentTypeConverter.cs
-  EasingConverter.cs
-  EasingTypes.cs
   NoNullSortedDictionary.cs
-  PlumApp.cs
   PointModel.cs
-  TransformModeTypes.cs
  Easing/
   BezierEasing.cs
   LinearEasing.cs
   SteppedEasing.cs
+ KeyFrames/AnimTransformations.cs
  Resources/
   ImageRes.cs
   Res.cs
   ResDTO.cs
   ResType.cs
- Skeleton/
-  Attachments/
-   Attachment.cs
-   AttachmentData.cs
-   AttachmentDTO.cs
-   AttachmentTypes.cs
-   ClipAttachment.cs
-   RegionAttachment.cs
+ SkeletonEntities/
   Animation.cs
   Bone.cs
+  BoneAnimation.cs
   Skeleton.cs
   Skin.cs
   Slot.cs
- BoneAnimation.cs
- CaptureArea.cs
- ExportResult.cs
- JsonError.cs
- Project.cs
- ProjectSettings.cs
+ TransformModes/
+  Mode.cs
+  NoMode.cs
+  RotateMode.cs
+  ScaleMode.cs
+  ShearMode.cs
+  TransformMode.cs
 obj/Debug/net9.0/
  .NETCoreApp,Version=v9.0.AssemblyAttributes.cs
  PlumJsonAnimator.AssemblyInfo.cs
@@ -179,6 +178,7 @@ Services/
  JsonExport.cs
  JsonValidator.cs
  LocalizationService.cs
+ PlumApp.cs
  Prettify.cs
  ProjectFilesManager.cs
 ViewModels/

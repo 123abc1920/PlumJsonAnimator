@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Common.Dialogs;
+using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Models.Common;
-using PlumJsonAnimator.Models.Factories;
+using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Services;
+using PlumJsonAnimator.Common.States;
 
 namespace PlumJsonAnimator.ViewModels;
 

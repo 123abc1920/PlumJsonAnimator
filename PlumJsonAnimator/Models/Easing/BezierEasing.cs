@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Media;
+using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Models.Common;
 using PlumJsonAnimator.Models.Interfaces;
 

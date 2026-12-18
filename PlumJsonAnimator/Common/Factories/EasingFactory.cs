@@ -1,9 +1,8 @@
-using System.Collections.Generic;
-using PlumJsonAnimator.Models.Common;
+using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Models.Easing;
 using PlumJsonAnimator.Models.Interfaces;
 
-namespace PlumJsonAnimator.Models.Factories;
+namespace PlumJsonAnimator.Common.Factories;
 
 public class EasingFactory
 {

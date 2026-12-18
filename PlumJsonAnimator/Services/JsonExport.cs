@@ -1,7 +1,8 @@
 using System.IO;
 using Newtonsoft.Json;
-using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Models;
+using PlumJsonAnimator.Common.Enums;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Models.AppEntities;
 
 namespace PlumJsonAnimator.Services
 {

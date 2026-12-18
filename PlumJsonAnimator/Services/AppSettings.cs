@@ -4,7 +4,9 @@ using Avalonia;
 using Avalonia.Styling;
 using Newtonsoft.Json;
 using PlumJsonAnimator.Common.Constants;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models;
+using PlumJsonAnimator.Models.AppEntities;
 using SukiUI;
 
 // TODO: отделить настройки отдельного проекта от его json кода

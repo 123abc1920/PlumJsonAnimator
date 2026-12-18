@@ -1,8 +1,8 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Threading;
-using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Models.SkeletonNameSpace;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Models.SkeletonEntities;
 
 namespace PlumJsonAnimator.Services
 {

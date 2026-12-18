@@ -1,11 +1,10 @@
-using System;
-using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Common.Dialogs;
 using PlumJsonAnimator.Models.Common;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.ViewModels;
+using PlumJsonAnimator.Common.PopupWindows;
+using PlumJsonAnimator.Common.States;
 
-namespace PlumJsonAnimator.Models.Factories;
+namespace PlumJsonAnimator.Common.Factories;
 
 public class ViewModelFactory
 {

@@ -1,7 +1,7 @@
 using System.IO;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using PlumJsonAnimator.Common.Constants;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Interfaces;
 using PlumJsonAnimator.Services;
 

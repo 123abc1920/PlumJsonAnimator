@@ -4,7 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Models.Resources;
-using PlumJsonAnimator.Models.SkeletonNameSpace.Attachments;
+using PlumJsonAnimator.Models.Attachments;
 using PlumJsonAnimator.ViewModels;
 
 namespace PlumJsonAnimator.Views;

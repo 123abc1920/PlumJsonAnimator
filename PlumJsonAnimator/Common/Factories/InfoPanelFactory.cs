@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using PlumJsonAnimator.Common;
-using PlumJsonAnimator.Models.DTO;
+using PlumJsonAnimator.Common.Converters;
+using PlumJsonAnimator.Common.DTO;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.Views;
 
-namespace PlumJsonAnimator.Models.Factories;
+namespace PlumJsonAnimator.Common.Factories;
 
 public class InfoPanelFactory
 {

@@ -1,8 +1,8 @@
-using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Constants.Command;
-using PlumJsonAnimator.Models.Commands;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Common.Commands;
 using PlumJsonAnimator.Models.Interfaces;
-using PlumJsonAnimator.Models.SkeletonNameSpace;
+using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Services;
 using ReactiveUI;
 

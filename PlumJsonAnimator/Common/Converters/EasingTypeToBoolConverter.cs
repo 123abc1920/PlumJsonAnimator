@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
-using PlumJsonAnimator.Models.Common;
+using PlumJsonAnimator.Common.Enums;
 
 namespace PlumJsonAnimator.Common.Converters;
 

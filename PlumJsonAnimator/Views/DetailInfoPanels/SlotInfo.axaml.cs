@@ -1,9 +1,7 @@
 using Avalonia.Controls;
-using Avalonia.Interactivity;
-using PlumJsonAnimator.Common;
-using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Models.DTO;
-using PlumJsonAnimator.Models.Factories;
+using PlumJsonAnimator.Common.DTO;
+using PlumJsonAnimator.Common.Factories;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.ViewModels;
 

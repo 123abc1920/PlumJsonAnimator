@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Controls;
-using PlumJsonAnimator.Models.SkeletonNameSpace;
-using PlumJsonAnimator.Models.SkeletonNameSpace.Attachments;
+using PlumJsonAnimator.Models.SkeletonEntities;
+using PlumJsonAnimator.Models.Attachments;
 using PlumJsonAnimator.ViewModels;
 
 namespace PlumJsonAnimator.Views;

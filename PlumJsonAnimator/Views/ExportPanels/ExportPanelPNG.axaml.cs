@@ -1,9 +1,8 @@
-using System;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using PlumJsonAnimator.Common.Dialogs;
-using PlumJsonAnimator.Models;
+using PlumJsonAnimator.Common.Enums;
+using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.ViewModels;
 

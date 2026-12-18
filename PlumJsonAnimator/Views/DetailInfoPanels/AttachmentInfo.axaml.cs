@@ -1,8 +1,8 @@
 using Avalonia.Controls;
-using PlumJsonAnimator.Common;
-using PlumJsonAnimator.Common.Constants;
-using PlumJsonAnimator.Models.DTO;
-using PlumJsonAnimator.Models.SkeletonNameSpace;
+using PlumJsonAnimator.Common.Converters;
+using PlumJsonAnimator.Common.DTO;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.ViewModels;
 

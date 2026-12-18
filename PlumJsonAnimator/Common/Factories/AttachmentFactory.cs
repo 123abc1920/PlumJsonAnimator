@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using PlumJsonAnimator.Common;
-using PlumJsonAnimator.Models.SkeletonNameSpace.Attachments;
+using PlumJsonAnimator.Common.Converters;
+using PlumJsonAnimator.Models.Attachments;
 
-namespace PlumJsonAnimator.Models.Factories;
+namespace PlumJsonAnimator.Common.Factories;
 
 public class AttachmentFactory
 {
