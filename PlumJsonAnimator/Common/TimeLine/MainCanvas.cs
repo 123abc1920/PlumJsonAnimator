@@ -57,7 +57,7 @@ public class MainCanvas : Control
             context.PushTransform(Matrix.CreateTranslation(Bounds.Width / 2.0, Bounds.Height / 2.0))
         )
         {
-            RedrawCanvas(context, GlobalState.DrawBones, GlobalState.CaptureMode);
+            RedrawCanvas(context, GlobalState.DrawBones);
             GlobalState.SelectedItem?.Draw(context);
         }
         if (GlobalState.CaptureMode)
@@ -66,7 +66,7 @@ public class MainCanvas : Control
         }
     }
 
-    public void RedrawCanvas(DrawingContext context, bool isDrawBone, bool isDrawCapture)
+    public void RedrawCanvas(DrawingContext context, bool isDrawBone)
     {
         GlobalState?.CurrentProject?.DrawSlots(context);
         GlobalState?.CurrentProject?.MainSkeleton?.RecalculateBones();
