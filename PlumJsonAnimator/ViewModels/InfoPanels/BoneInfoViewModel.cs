@@ -1,7 +1,8 @@
-using PlumJsonAnimator.Common.Constants.Command;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Commands;
+using PlumJsonAnimator.Common.Constants;
+using PlumJsonAnimator.Common.Constants.Command;
 using PlumJsonAnimator.Common.Interfaces;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Services;
 using ReactiveUI;
@@ -12,20 +13,20 @@ public partial class BoneInfoViewModel : ReactiveObject
 {
     public Bone? CurrentBone
     {
-        get => GlobalState.SelectedItem as Bone;
+        get => MainEntitiesState.SelectedItem as Bone;
         set
         {
             if (value is null)
             {
-                GlobalState.SelectedItem = null;
+                MainEntitiesState.SelectedItem = null;
                 this.RaisePropertyChanged(nameof(CurrentBone));
                 return;
             }
 
-            if (value is Bone bone && GlobalState.SelectedItem != bone)
+            if (value is Bone bone && MainEntitiesState.SelectedItem != bone)
             {
-                GlobalState.SelectedItem = (IPresentableItem?)bone;
-                bone.UpdateSlots();
+                MainEntitiesState.SelectedItem = (IPresentableItem?)bone;
+                bone.UpdateSlots(MainEntitiesState.CurrentProject.CurrentSkin);
                 this.RaisePropertyChanged(nameof(CurrentBone));
             }
         }
@@ -43,21 +44,25 @@ public partial class BoneInfoViewModel : ReactiveObject
     public System.Windows.Input.ICommand RenameSlot { get; }
     public System.Windows.Input.ICommand OpenAttachment { get; }
 
-    public readonly GlobalState GlobalState;
+    public MainEntitiesState MainEntitiesState { get; }
     private readonly HistoryManager _historyManager;
 
-    public BoneInfoViewModel(GlobalState globalState, HistoryManager historyManager)
+    public BoneInfoViewModel(MainEntitiesState mainEntitiesState, HistoryManager historyManager)
     {
-        GlobalState = globalState;
+        MainEntitiesState = mainEntitiesState;
         _historyManager = historyManager;
 
         AddSlot = new Command(_ =>
         {
-            if (GlobalState.SelectedItem is Bone bone)
+            if (MainEntitiesState.SelectedItem is Bone bone)
             {
-                Slot s = new Slot(GlobalState, bone);
+                Slot s = new Slot(
+                    MainEntitiesState.CurrentProject.CurrentAnimation,
+                    $"slot{Counter.GenerateNamePostfix()}",
+                    bone
+                );
                 AddSlotCommand addSlotCommand = new AddSlotCommand(
-                    GlobalState.CurrentProject,
+                    MainEntitiesState.CurrentProject,
                     s,
                     bone
                 );
@@ -67,18 +72,18 @@ public partial class BoneInfoViewModel : ReactiveObject
 
         DeleteSlot = new Command(execute: _ =>
         {
-            if (GlobalState.SelectedItem is Bone bone && SelectedSlot is Slot slot)
+            if (MainEntitiesState.SelectedItem is Bone bone && SelectedSlot is Slot slot)
             {
                 _historyManager.DoCommand(
-                    new DeleteSlotCommand(GlobalState.CurrentProject, slot, bone)
+                    new DeleteSlotCommand(MainEntitiesState.CurrentProject, slot, bone)
                 );
             }
         });
 
         OpenAttachment = new Command(execute: _ =>
         {
-            GlobalState.SelectedItem = SelectedSlot;
-            GlobalState.SelectedItem = SelectedSlot?.CurrentAttachment;
+            MainEntitiesState.SelectedItem = SelectedSlot;
+            MainEntitiesState.SelectedItem = SelectedSlot?.CurrentAttachment;
         });
     }
 }

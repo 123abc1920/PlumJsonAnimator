@@ -1,5 +1,6 @@
 using System.IO;
 using Newtonsoft.Json;
+using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.AppEntities;
@@ -43,7 +44,7 @@ namespace PlumJsonAnimator.Services
 
             string output = JsonConvert.SerializeObject(
                 _jsonCode.GenerateJSONData(project),
-                _globalState.jsonSettings
+                Consts.JsonSettings
             );
 
             if (Directory.Exists(outFolder))

@@ -1,18 +1,19 @@
 ﻿using System;
 using System.Windows.Input;
 using Avalonia.Controls;
+using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Constants.Command;
-using PlumJsonAnimator.Common.PopupWindows;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.CustomUIElements;
-using PlumJsonAnimator.Models.TransformModes;
+using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Common.Interfaces;
+using PlumJsonAnimator.Common.PopupWindows;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Models.AppEntities;
 using PlumJsonAnimator.Models.Resources;
 using PlumJsonAnimator.Models.SkeletonEntities;
+using PlumJsonAnimator.Models.TransformModes;
 using PlumJsonAnimator.Services;
-using PlumJsonAnimator.Common.Enums;
-using PlumJsonAnimator.Models.AppEntities;
 
 namespace PlumJsonAnimator.ViewModels;
 
@@ -27,12 +28,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public int CanvasWidth
     {
-        get { return GlobalState.CanvasWidth; }
+        get { return ProgramState.CanvasWidth; }
         set
         {
-            if (GlobalState.CanvasWidth != value)
+            if (ProgramState.CanvasWidth != value)
             {
-                GlobalState.CanvasWidth = value;
+                ProgramState.CanvasWidth = value;
                 OnPropertyChanged(nameof(CanvasWidth));
             }
         }
@@ -40,12 +41,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public int CanvasHeight
     {
-        get { return GlobalState.CanvasHeight; }
+        get { return ProgramState.CanvasHeight; }
         set
         {
-            if (GlobalState.CanvasHeight != value)
+            if (ProgramState.CanvasHeight != value)
             {
-                GlobalState.CanvasHeight = value;
+                ProgramState.CanvasHeight = value;
                 OnPropertyChanged(nameof(CanvasHeight));
             }
         }
@@ -53,12 +54,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public int CurrentTab
     {
-        get => GlobalState.CurrentTab;
+        get => ProgramState.CurrentTab;
         set
         {
-            if (GlobalState.CurrentTab != value)
+            if (ProgramState.CurrentTab != value)
             {
-                GlobalState.CurrentTab = value;
+                ProgramState.CurrentTab = value;
                 CurrentBone = null;
                 OnPropertyChanged(nameof(CurrentTab));
             }
@@ -77,31 +78,31 @@ public partial class MainWindowViewModel : ViewModelBase
                 CurrentProject.CurrentAnimation.SetupBones();
                 foreach (Slot s in CurrentProject.Slots)
                 {
-                    s.UpdateDrawOrderOffset();
+                    s.UpdateDrawOrderOffset(CurrentProject.CurrentAnimation);
                 }
                 OnPropertyChanged(nameof(CurrentTime));
             }
         }
     }
 
-    public JsonError JsonErrorObj
+    public JsonError? JsonErrorObj
     {
-        get { return GlobalState.JsonError; }
+        get { return MainEntitiesState?.JsonError; }
     }
 
     public int FPS
     {
-        get { return GlobalState.FPS; }
+        get { return AppSettingsState.FPS; }
     }
 
     public bool DrawBones
     {
-        get { return GlobalState.DrawBones; }
+        get { return ProgramState.DrawBones; }
         set
         {
-            if (GlobalState.DrawBones != value)
+            if (ProgramState.DrawBones != value)
             {
-                GlobalState.DrawBones = value;
+                ProgramState.DrawBones = value;
                 OnPropertyChanged(nameof(DrawBones));
             }
         }
@@ -109,12 +110,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public bool SetBasePos
     {
-        get { return GlobalState.SetBasePos; }
+        get { return ProgramState.SetBasePos; }
         set
         {
-            if (GlobalState.SetBasePos != value)
+            if (ProgramState.SetBasePos != value)
             {
-                GlobalState.SetBasePos = value;
+                ProgramState.SetBasePos = value;
                 OnPropertyChanged(nameof(SetBasePos));
             }
         }
@@ -122,46 +123,50 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public bool CaptureMode
     {
-        get { return GlobalState.CaptureMode; }
+        get { return ProgramState.CaptureMode; }
         set
         {
-            if (GlobalState.CaptureMode != value)
+            if (ProgramState.CaptureMode != value)
             {
-                GlobalState.CaptureMode = value;
+                ProgramState.CaptureMode = value;
                 OnPropertyChanged(nameof(CaptureMode));
             }
         }
     }
 
-    private string _transformMode;
+    private string _transformMode = "";
     public string TransformMode
     {
         get => _transformMode;
         set
         {
+            // TODO: factory!!!
             if (_transformMode != value)
             {
                 _transformMode = value;
 
                 if (value == "transform")
                 {
-                    CurrentProject!.CurrentMode = new TransformMode(GlobalState);
+                    CurrentProject!.CurrentMode = new TransformMode(
+                        MainEntitiesState,
+                        ProgramState
+                    );
                 }
                 else if (value == "rotate")
                 {
-                    CurrentProject!.CurrentMode = new RotateMode(GlobalState);
+                    CurrentProject!.CurrentMode = new RotateMode(MainEntitiesState, ProgramState);
                 }
                 else if (value == "scale")
                 {
-                    CurrentProject!.CurrentMode = new ScaleMode(GlobalState);
+                    CurrentProject!.CurrentMode = new ScaleMode(MainEntitiesState, ProgramState);
                 }
                 else if (value == "shear")
                 {
-                    CurrentProject!.CurrentMode = new ShearMode(GlobalState);
+                    CurrentProject!.CurrentMode = new ShearMode(MainEntitiesState, ProgramState);
                 }
                 else
                 {
-                    CurrentProject!.CurrentMode = new NoMode(GlobalState);
+                    CurrentProject!.CurrentMode = new NoMode(MainEntitiesState, ProgramState);
                 }
 
                 OnPropertyChanged(nameof(TransformMode));
@@ -186,28 +191,28 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public DateTime LastSaveTime
     {
-        get => GlobalState.LastSaveTime;
-        set => GlobalState.LastSaveTime = value;
+        get => ProgramState.LastSaveTime;
+        set => ProgramState.LastSaveTime = value;
     }
 
     public string IsTransformModeActive => TransformMode;
 
     public Bone? CurrentBone
     {
-        get => GlobalState.SelectedItem as Bone;
+        get => MainEntitiesState.SelectedItem as Bone;
         set
         {
             if (value is null)
             {
-                GlobalState.SelectedItem = null;
+                MainEntitiesState.SelectedItem = null;
                 OnPropertyChanged(nameof(CurrentBone));
                 return;
             }
 
-            if (value is Bone bone && GlobalState.SelectedItem != bone)
+            if (value is Bone bone && MainEntitiesState.SelectedItem != bone)
             {
-                GlobalState.SelectedItem = (IPresentableItem?)bone;
-                bone.UpdateSlots();
+                MainEntitiesState.SelectedItem = (IPresentableItem?)bone;
+                bone.UpdateSlots(CurrentProject.CurrentSkin);
                 OnPropertyChanged(nameof(CurrentBone));
             }
         }
@@ -218,14 +223,14 @@ public partial class MainWindowViewModel : ViewModelBase
     private const double MaxZoomCanvas = 5.0;
     public double ZoomCanvas
     {
-        get => GlobalState.ZoomCanvas;
+        get => ProgramState.ZoomCanvas;
         set
         {
-            if (GlobalState.ZoomCanvas != value && value > MinZoomCanvas && value < MaxZoomCanvas)
+            if (ProgramState.ZoomCanvas != value && value > MinZoomCanvas && value < MaxZoomCanvas)
             {
-                GlobalState.ZoomCanvas = value;
-                CanvasWidth = (int)(GlobalState.BaseCanvasSize * value);
-                CanvasHeight = (int)(GlobalState.BaseCanvasSize * value);
+                ProgramState.ZoomCanvas = value;
+                CanvasWidth = (int)(Consts.BaseCanvasSize * value);
+                CanvasHeight = (int)(Consts.BaseCanvasSize * value);
                 OnPropertyChanged(nameof(ZoomCanvas));
             }
         }
@@ -284,7 +289,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public void Transform(double a, double b)
     {
-        if (GlobalState.SelectedItem is Bone bone)
+        if (MainEntitiesState.SelectedItem is Bone bone)
         {
             PlumApp.Transform(a, b);
         }
@@ -295,7 +300,6 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand DeleteRes { get; }
     public ICommand RenameBone { get; }
     public ICommand DeleteBone { get; }
-    public ICommand SetTransformMode { get; }
     public ICommand AddAnimation { get; }
     public ICommand AddSkin { get; }
     public ICommand DeleteAnimation { get; }
@@ -317,7 +321,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel(
         AppSettings appSettings,
-        GlobalState globalState,
+        ProgramState programState,
+        AppSettingsState appSettingsState,
+        MainEntitiesState mainEntitiesState,
         ImageExporter imageExporter,
         LocalizationService localizationService,
         Dialogs dialogs,
@@ -327,7 +333,9 @@ public partial class MainWindowViewModel : ViewModelBase
         ViewModelFactory viewModelFactory
     )
         : base(
-            globalState,
+            programState,
+            mainEntitiesState,
+            appSettingsState,
             dialogs,
             appSettings,
             localizationService,
@@ -339,9 +347,9 @@ public partial class MainWindowViewModel : ViewModelBase
         _attachmentFactory = attachmentFactory;
         PanelState = panelState;
 
-        globalState.PropertyChanged += (s, e) =>
+        programState.PropertyChanged += (s, e) =>
         {
-            if (e.PropertyName == nameof(GlobalState.LastSaveTime))
+            if (e.PropertyName == nameof(ProgramState.LastSaveTime))
                 base.OnPropertyChanged(nameof(LastSaveTime));
         };
 
@@ -352,11 +360,14 @@ public partial class MainWindowViewModel : ViewModelBase
             appSettingsVM.CurrentTheme = appSettingsVM.Themes[0];
         }
 
-        GlobalState.TimeUpdated += () =>
+        ProgramState.TimeUpdated += () =>
         {
+            if (CurrentProject is null)
+                return;
+
             foreach (Slot s in CurrentProject.Slots)
             {
-                s.UpdateDrawOrderOffset();
+                s.UpdateDrawOrderOffset(CurrentProject.CurrentAnimation);
             }
             OnPropertyChanged(nameof(CurrentTime));
         };
@@ -367,7 +378,7 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 if (TransformMode == mode)
                 {
-                    TransformMode = null;
+                    TransformMode = "";
                 }
                 else
                 {
@@ -443,7 +454,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         PrevKeyFrame = new Command(_ =>
         {
-            if (CurrentBone != null)
+            if (CurrentBone != null && CurrentProject?.CurrentAnimation is not null)
             {
                 CurrentTime = CurrentProject.CurrentAnimation.FindKeyFrame(
                     CurrentBone,
@@ -455,7 +466,7 @@ public partial class MainWindowViewModel : ViewModelBase
         });
         NextKeyFrame = new Command(_ =>
         {
-            if (CurrentBone != null)
+            if (CurrentBone != null && CurrentProject?.CurrentAnimation is not null)
             {
                 CurrentTime = CurrentProject.CurrentAnimation.FindKeyFrame(
                     CurrentBone,

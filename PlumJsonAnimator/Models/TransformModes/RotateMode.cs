@@ -20,8 +20,8 @@ class RotateMode : Mode
         }
     }
 
-    public RotateMode(GlobalState globalState)
-        : base(globalState)
+    public RotateMode(MainEntitiesState mainEntitiesState, ProgramState programState)
+        : base(mainEntitiesState, programState)
     {
         Type = TransformModeTypes.ROTATE;
         Name = "rotate";
@@ -44,9 +44,9 @@ class RotateMode : Mode
 
         if (item is Bone bone)
         {
-            if (_globalState.SetBasePos == false)
+            if (_programState.SetBasePos == false)
             {
-                var animation = _globalState.CurrentProject?.GetCurrentAnimation();
+                var animation = _mainEntitiesState.CurrentProject?.GetCurrentAnimation();
                 if (animation != null && !animation.IsRun)
                 {
                     animation.RotateBone(bone, bone.A, easing);

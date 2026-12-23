@@ -2,19 +2,21 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
-using PlumJsonAnimator.Common.PopupWindows;
-using PlumJsonAnimator.Models;
 using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Common.Interfaces;
-using PlumJsonAnimator.Services;
+using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Models;
 using PlumJsonAnimator.Models.AppEntities;
+using PlumJsonAnimator.Services;
 
 namespace PlumJsonAnimator.ViewModels;
 
 public class ViewModelBase : ObservableObject, INotifyPropertyChanged
 {
-    public GlobalState GlobalState { get; set; }
+    public ProgramState ProgramState { get; set; }
+    public MainEntitiesState MainEntitiesState { get; set; }
+    public AppSettingsState AppSettingsState { get; set; }
     protected Dialogs _dialogs;
     protected AppSettings _appSettings;
     protected LocalizationService _localizationService;
@@ -41,11 +43,13 @@ public class ViewModelBase : ObservableObject, INotifyPropertyChanged
 
     public CaptureArea? GetCaptureArea()
     {
-        return GlobalState.CaptureArea;
+        return MainEntitiesState.CaptureArea;
     }
 
     protected ViewModelBase(
-        GlobalState globalState,
+        ProgramState programState,
+        MainEntitiesState mainEntitiesState,
+        AppSettingsState appSettingsState,
         Dialogs dialogs,
         AppSettings appSettings,
         LocalizationService localizationService,
@@ -54,7 +58,10 @@ public class ViewModelBase : ObservableObject, INotifyPropertyChanged
         PlumApp plumApp
     )
     {
-        GlobalState = globalState;
+        ProgramState = programState;
+        MainEntitiesState = mainEntitiesState;
+        AppSettingsState = appSettingsState;
+
         _dialogs = dialogs;
         _appSettings = appSettings;
         _localizationService = localizationService;
@@ -62,9 +69,9 @@ public class ViewModelBase : ObservableObject, INotifyPropertyChanged
         _viewModelFactory = viewModelFactory;
         PlumApp = plumApp;
 
-        GlobalState.PropertyChanged += (s, e) =>
+        ProgramState.PropertyChanged += (s, e) =>
         {
-            if (e.PropertyName == nameof(GlobalState.CurrentProject))
+            if (e.PropertyName == nameof(MainEntitiesState.CurrentProject))
             {
                 OnPropertyChanged(nameof(CurrentProject));
             }
@@ -73,7 +80,7 @@ public class ViewModelBase : ObservableObject, INotifyPropertyChanged
 
     public Project? CurrentProject
     {
-        get => GlobalState.CurrentProject;
+        get => MainEntitiesState.CurrentProject;
     }
 
     private bool _isAnimMode = true;

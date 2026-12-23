@@ -8,18 +8,25 @@ namespace PlumJsonAnimator.Common.CustomUIElements;
 
 public class MainCanvas : Control
 {
-    public static readonly StyledProperty<GlobalState?> GlobalStateProperty =
-        AvaloniaProperty.Register<MainCanvas, GlobalState?>(nameof(GlobalState));
-
-    public GlobalState? GlobalState
+    public static readonly StyledProperty<MainEntitiesState?> MainEntitiesStateProperty =
+        AvaloniaProperty.Register<MainCanvas, MainEntitiesState?>(nameof(MainEntitiesState));
+    public MainEntitiesState? MainEntitiesState
     {
-        get => GetValue(GlobalStateProperty);
-        set => SetValue(GlobalStateProperty, value);
+        get => GetValue(MainEntitiesStateProperty);
+        set => SetValue(MainEntitiesStateProperty, value);
+    }
+
+    public static readonly StyledProperty<ProgramState?> ProgramStateProperty =
+        AvaloniaProperty.Register<MainCanvas, ProgramState?>(nameof(ProgramState));
+
+    public ProgramState? ProgramState
+    {
+        get => GetValue(ProgramStateProperty);
+        set => SetValue(ProgramStateProperty, value);
     }
 
     public static readonly StyledProperty<JsonValidator?> JsoValidatorProperty =
         AvaloniaProperty.Register<MainCanvas, JsonValidator?>(nameof(JsonValidator));
-
     public JsonValidator? JsonValidator
     {
         get => GetValue(JsoValidatorProperty);
@@ -39,7 +46,7 @@ public class MainCanvas : Control
 
     static MainCanvas()
     {
-        AffectsRender<MainCanvas>(GlobalStateProperty);
+        AffectsRender<MainCanvas>(MainEntitiesStateProperty);
     }
 
     public override void Render(DrawingContext context)
@@ -48,29 +55,29 @@ public class MainCanvas : Control
 
         context.FillRectangle(Brushes.Transparent, new Rect(0, 0, Bounds.Width, Bounds.Height));
 
-        if (GlobalState == null)
+        if (MainEntitiesState == null)
             return;
 
         using (
             context.PushTransform(Matrix.CreateTranslation(Bounds.Width / 2.0, Bounds.Height / 2.0))
         )
         {
-            RedrawCanvas(context, GlobalState.DrawBones);
-            GlobalState.SelectedItem?.Draw(context);
+            RedrawCanvas(context, ProgramState.DrawBones);
+            MainEntitiesState.SelectedItem?.Draw(context);
         }
-        if (GlobalState.CaptureMode)
+        if (ProgramState.CaptureMode)
         {
-            GlobalState?.CaptureArea?.DrawCaptureArea(context);
+            MainEntitiesState?.CaptureArea?.DrawCaptureArea(context);
         }
     }
 
     public void RedrawCanvas(DrawingContext context, bool isDrawBone)
     {
-        GlobalState?.CurrentProject?.DrawSlots(context);
-        GlobalState?.CurrentProject?.MainSkeleton?.RecalculateBones();
+        MainEntitiesState?.CurrentProject?.DrawSlots(context);
+        MainEntitiesState?.CurrentProject?.MainSkeleton?.RecalculateBones();
         if (isDrawBone)
         {
-            GlobalState?.CurrentProject?.MainSkeleton?.DrawSkeleton(context);
+            MainEntitiesState?.CurrentProject?.MainSkeleton?.DrawSkeleton(context);
         }
     }
 }

@@ -13,7 +13,7 @@ public partial class AttachmentInfo : UserControl, IInfoPanel
     public static PanelTypes InfoPanelType => PanelTypes.ATTACHMENTINFO;
 
     public AttachmentInfo(
-        GlobalState globalState,
+        MainEntitiesState mainEbtitiesState,
         HistoryManager historyManager,
         AttachmentTypeConverter attachmentTypeConverter,
         Slot slot
@@ -21,7 +21,7 @@ public partial class AttachmentInfo : UserControl, IInfoPanel
     {
         InitializeComponent();
         DataContext = new AttachmentInfoViewModel(
-            globalState,
+            mainEbtitiesState,
             historyManager,
             attachmentTypeConverter,
             slot
@@ -31,7 +31,7 @@ public partial class AttachmentInfo : UserControl, IInfoPanel
     public static IInfoPanel Create(InfoPanelDTO infoPanelDTO)
     {
         return new AttachmentInfo(
-            infoPanelDTO.GlobalState!,
+            infoPanelDTO.MainEntitiesState!,
             infoPanelDTO.HistoryManager!,
             infoPanelDTO.AttachmentTypeConverter!,
             infoPanelDTO.Slot!

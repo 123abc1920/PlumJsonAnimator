@@ -7,8 +7,8 @@ namespace PlumJsonAnimator.Models.TransformModes;
 
 class TransformMode : Mode
 {
-    public TransformMode(GlobalState globalState)
-        : base(globalState)
+    public TransformMode(MainEntitiesState mainEntitiesState, ProgramState programState)
+        : base(mainEntitiesState, programState)
     {
         Type = TransformModeTypes.TRANSLATE;
         Name = "transform";
@@ -21,9 +21,9 @@ class TransformMode : Mode
         item.Move(x, y);
         if (item is Bone bone)
         {
-            if (_globalState.SetBasePos == false)
+            if (_programState.SetBasePos == false)
             {
-                var animation = _globalState.CurrentProject?.GetCurrentAnimation();
+                var animation = _mainEntitiesState.CurrentProject?.GetCurrentAnimation();
                 if (animation != null && !animation.IsRun)
                 {
                     animation.TranslateBone(bone, bone.X, bone.Y, easing);

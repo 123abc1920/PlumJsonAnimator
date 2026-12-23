@@ -4,10 +4,10 @@ using System.Windows.Input;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Constants.Command;
 using PlumJsonAnimator.Common.Factories;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Interfaces;
-using PlumJsonAnimator.Models.SkeletonEntities;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Attachments;
+using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Services;
 using ReactiveUI;
 
@@ -17,25 +17,25 @@ public partial class SlotInfoViewModel : ReactiveObject
 {
     public Slot? CurrentSlot
     {
-        get => GlobalState.SelectedItem as Slot;
+        get => MainEntitiesState.SelectedItem as Slot;
         set
         {
             if (value is null)
             {
-                GlobalState.SelectedItem = null;
+                MainEntitiesState.SelectedItem = null;
                 this.RaisePropertyChanged(nameof(CurrentSlot));
                 return;
             }
 
-            if (value is Slot slot && GlobalState.SelectedItem != slot)
+            if (value is Slot slot && MainEntitiesState.SelectedItem != slot)
             {
-                GlobalState.SelectedItem = (IPresentableItem?)slot;
+                MainEntitiesState.SelectedItem = (IPresentableItem?)slot;
                 this.RaisePropertyChanged(nameof(CurrentSlot));
             }
         }
     }
 
-    public ObservableCollection<Bone> Bones => GlobalState.CurrentProject.MainSkeleton.Bones;
+    public ObservableCollection<Bone> Bones => MainEntitiesState.CurrentProject.MainSkeleton.Bones;
     private Bone? _selectedBone = null;
     public Bone? SelectedBone
     {
@@ -62,17 +62,17 @@ public partial class SlotInfoViewModel : ReactiveObject
     public ICommand AddAttachment { get; }
     public ICommand DeleteAttachment { get; }
 
-    public readonly GlobalState GlobalState;
+    public MainEntitiesState MainEntitiesState { get; }
     private readonly HistoryManager _historyManager;
     private readonly AttachmentFactory _attachmentFactory;
 
     public SlotInfoViewModel(
-        GlobalState globalState,
+        MainEntitiesState mainEntitiesState,
         HistoryManager historyManager,
         AttachmentFactory attachmentFactory
     )
     {
-        GlobalState = globalState;
+        MainEntitiesState = mainEntitiesState;
         _historyManager = historyManager;
         _attachmentFactory = attachmentFactory;
 
@@ -81,11 +81,11 @@ public partial class SlotInfoViewModel : ReactiveObject
 
         OpenBone = new Command(_ =>
         {
-            GlobalState.SelectedItem = SelectedBone;
+            MainEntitiesState.SelectedItem = SelectedBone;
         });
         OpenAttachment = new Command(_ =>
         {
-            GlobalState.SelectedItem = SelectedAttachment;
+            MainEntitiesState.SelectedItem = SelectedAttachment;
         });
         AddAttachment = new Command(parameter =>
         {
@@ -96,10 +96,10 @@ public partial class SlotInfoViewModel : ReactiveObject
                     new AttachmentDTO()
                     {
                         Name = $"attachment{Counter.GenerateNamePostfix()}",
-                        CurrentProject = GlobalState.CurrentProject,
+                        CurrentProject = MainEntitiesState.CurrentProject,
                     }
                 );
-                GlobalState.CurrentProject?.CurrentSkin.BindSlotAttachment(
+                MainEntitiesState.CurrentProject?.CurrentSkin.BindSlotAttachment(
                     CurrentSlot,
                     SelectedAttachment
                 );
@@ -108,7 +108,7 @@ public partial class SlotInfoViewModel : ReactiveObject
         DeleteAttachment = new Command(_ =>
         {
             SelectedAttachment = null;
-            GlobalState.CurrentProject?.CurrentSkin.DeleteAttachment(CurrentSlot);
+            MainEntitiesState.CurrentProject?.CurrentSkin.DeleteAttachment(CurrentSlot);
             CurrentSlot.CurrentAttachment = null;
         });
     }

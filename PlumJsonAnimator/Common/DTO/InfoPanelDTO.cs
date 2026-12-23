@@ -9,7 +9,7 @@ namespace PlumJsonAnimator.Common.DTO;
 public class InfoPanelDTO
 {
     public AttachmentFactory? AttachmentFactory { get; set; }
-    public GlobalState? GlobalState { get; set; }
+    public MainEntitiesState? MainEntitiesState { get; set; }
     public HistoryManager? HistoryManager { get; set; }
     public AttachmentTypeConverter? AttachmentTypeConverter { get; set; }
     public Slot? Slot { get; set; }

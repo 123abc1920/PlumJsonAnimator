@@ -1,15 +1,15 @@
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
+using PlumJsonAnimator.Common.Constants.Command;
 using PlumJsonAnimator.Common.Converters;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Interfaces;
-using PlumJsonAnimator.Models.SkeletonEntities;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Attachments;
+using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Services;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
-using PlumJsonAnimator.Common.Constants.Command;
 
 namespace PlumJsonAnimator.ViewModels;
 
@@ -17,25 +17,25 @@ public partial class AttachmentInfoViewModel : ReactiveObject
 {
     public Attachment? CurrentAttachment
     {
-        get => GlobalState.SelectedItem as Attachment;
+        get => MainEntitiesState.SelectedItem as Attachment;
         set
         {
             if (value is null)
             {
-                GlobalState.SelectedItem = null;
+                MainEntitiesState.SelectedItem = null;
                 this.RaisePropertyChanged(nameof(CurrentAttachment));
                 return;
             }
 
-            if (value is Attachment attachment && GlobalState.SelectedItem != attachment)
+            if (value is Attachment attachment && MainEntitiesState.SelectedItem != attachment)
             {
-                GlobalState.SelectedItem = (IPresentableItem?)attachment;
+                MainEntitiesState.SelectedItem = (IPresentableItem?)attachment;
                 this.RaisePropertyChanged(nameof(CurrentAttachment));
             }
         }
     }
 
-    public ObservableCollection<Slot> Slots => GlobalState.CurrentProject.Slots;
+    public ObservableCollection<Slot> Slots => MainEntitiesState.CurrentProject.Slots;
     private Slot? _selectedSlot = null;
     public Slot? SelectedSlot
     {
@@ -49,7 +49,7 @@ public partial class AttachmentInfoViewModel : ReactiveObject
         }
     }
 
-    public ObservableCollection<Skin> Skins => GlobalState.CurrentProject.Skins;
+    public ObservableCollection<Skin> Skins => MainEntitiesState.CurrentProject.Skins;
     private Skin? _selectedSkin = null;
     public Skin? SelectedSkin
     {
@@ -71,27 +71,27 @@ public partial class AttachmentInfoViewModel : ReactiveObject
 
     public ICommand OpenSlot { get; }
 
-    public readonly GlobalState GlobalState;
+    public readonly MainEntitiesState MainEntitiesState;
     private readonly HistoryManager _historyManager;
 
     public AttachmentInfoViewModel(
-        GlobalState globalState,
+        MainEntitiesState mainEntitiesState,
         HistoryManager historyManager,
         AttachmentTypeConverter attachmentTypeConverter,
         Slot selectedSlot
     )
     {
-        GlobalState = globalState;
+        MainEntitiesState = mainEntitiesState;
         _historyManager = historyManager;
 
         Type = attachmentTypeConverter.GetAttachmentTypeString(CurrentAttachment!.AttachmentType);
         SelectedSlot = selectedSlot;
-        SelectedSkin = Skins.FirstOrDefault(s => s == GlobalState.CurrentProject.CurrentSkin);
+        SelectedSkin = Skins.FirstOrDefault(s => s == MainEntitiesState.CurrentProject.CurrentSkin);
         CurrentAttachmentProperties = CurrentAttachment.CreateInfoPanel();
 
         OpenSlot = new Command(_ =>
         {
-            GlobalState.SelectedItem = SelectedSlot;
+            MainEntitiesState.SelectedItem = SelectedSlot;
         });
     }
 }

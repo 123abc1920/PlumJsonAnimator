@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.AppEntities;
 using PlumJsonAnimator.Models.Resources;
@@ -15,12 +16,15 @@ namespace PlumJsonAnimator.Services
     /// </summary>
     public class ProjectFilesManager
     {
-        private GlobalState _globalState;
+        private MainEntitiesState _mainEntitiesState;
         private LocalizationService _localizationService;
 
-        public ProjectFilesManager(GlobalState globalState, LocalizationService localizationService)
+        public ProjectFilesManager(
+            MainEntitiesState mainEntitiesState,
+            LocalizationService localizationService
+        )
         {
-            _globalState = globalState;
+            _mainEntitiesState = mainEntitiesState;
             _localizationService = localizationService;
         }
 
@@ -34,10 +38,7 @@ namespace PlumJsonAnimator.Services
 
             var fileTypeFilter = new FilePickerFileType[]
             {
-                new($"*{_globalState.ProgramExt}")
-                {
-                    Patterns = new[] { $"*{_globalState.ProgramExt}" },
-                },
+                new($"*{Consts.ProgramExt}") { Patterns = new[] { $"*{Consts.ProgramExt}" } },
             };
 
             var result = await storageProvider.OpenFilePickerAsync(
@@ -93,8 +94,8 @@ namespace PlumJsonAnimator.Services
             }
 
             string projectPath = Path.Combine(
-                _globalState.CurrentProject!.ProjectPath,
-                _globalState.CurrentProject.Name
+                _mainEntitiesState.CurrentProject!.ProjectPath,
+                _mainEntitiesState.CurrentProject.Name
             );
             string resDir = Path.Combine(projectPath, "res");
 
@@ -159,8 +160,13 @@ namespace PlumJsonAnimator.Services
             }
         }
 
-        public void RenameFile(string oldFile, string newFile)
+        public void RenameFile(string oldFile, string newName)
         {
+            var newFile = Path.Combine(
+                _mainEntitiesState.CurrentProject.GetFullProjectPath(),
+                newName
+            );
+
             if (File.Exists(oldFile) && oldFile != newFile)
             {
                 File.Move(oldFile, newFile);
@@ -179,7 +185,7 @@ namespace PlumJsonAnimator.Services
                 Directory.CreateDirectory(newDir);
 
                 var files = Directory.GetFiles(oldDir);
-                var options = _globalState.GetParallelOptions();
+                var options = Consts.GetParallelOptions();
                 Parallel.ForEach(
                     files,
                     options,
@@ -226,7 +232,6 @@ namespace PlumJsonAnimator.Services
                     {
                         return new ImageRes(
                             this,
-                            _globalState,
                             filePath,
                             Path.GetFileNameWithoutExtension(filePath),
                             Path.GetExtension(filePath)

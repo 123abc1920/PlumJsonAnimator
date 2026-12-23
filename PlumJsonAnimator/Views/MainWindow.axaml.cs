@@ -5,12 +5,12 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using PlumJsonAnimator.Common.Commands;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models;
-using PlumJsonAnimator.Common.Commands;
 using PlumJsonAnimator.Models.Resources;
 using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Services;
@@ -43,7 +43,7 @@ public partial class MainWindow : SukiWindow
         Popups.ToastManager = ToastManager;
     }
 
-    public void InitViews(GlobalState globalState)
+    public void InitViews()
     {
         DragDrop.SetAllowDrop(boneTreeView, true);
         boneTreeView.AddHandler(DragDrop.DropEvent, OnTreeViewDrop);
@@ -52,7 +52,7 @@ public partial class MainWindow : SukiWindow
         {
             viewModel.Timeline = Timeline;
             viewModel.SetMainWin(this);
-            globalState.Canvas = mainCanvas;
+            viewModel.MainEntitiesState.Canvas = mainCanvas;
 
             if (!viewModel.JsonErrorObj.IsOk)
             {
@@ -213,14 +213,14 @@ public partial class MainWindow : SukiWindow
         if (sender is TextBlock textBlock && textBlock.DataContext is Res res)
         {
             var data = new DataObject();
-            data.Set(Consts.RESOURCE_DRAG_DATA, res);
+            data.Set(Consts.ResourceDragData, res);
             DragDrop.DoDragDrop(e, data, DragDropEffects.Copy);
         }
     }
 
     private void OnTreeViewDrop(object sender, DragEventArgs e)
     {
-        if (e.Data.Get(Consts.RESOURCE_DRAG_DATA) is Res res)
+        if (e.Data.Get(Consts.ResourceDragData) is Res res)
         {
             var position = e.GetPosition(boneTreeView);
             var element = boneTreeView.InputHitTest(position) as Visual;

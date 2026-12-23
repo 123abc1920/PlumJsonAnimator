@@ -58,8 +58,6 @@ TemporaryDependencyNodeTargetIdentifier=net9.0
 /win32manifest:app.manifest
 /deterministic+
 /langversion:13.0
-/skipanalyzers+
-/features:run-nullable-analysis=never
 /warnaserror+:NU1605,SYSLIB0011
 
 [sourceFiles]
@@ -122,8 +120,11 @@ Common/
   Dialogs.cs
   Popups.cs
  States/
+  AppSettingsState.cs
   GlobalState.cs
+  MainEntitiesState.cs
   PanelsState.cs
+  ProgramState.cs
 Models/
  AppEntities/
   CaptureArea.cs

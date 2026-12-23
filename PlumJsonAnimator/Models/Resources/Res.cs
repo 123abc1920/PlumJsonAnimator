@@ -1,8 +1,8 @@
 using System.IO;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Interfaces;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Services;
 
 // TODO: fix Name GetName SetName
@@ -28,12 +28,10 @@ public class Res : INotifyable, IRenamable
     }
 
     protected ProjectFilesManager _projectManager;
-    protected GlobalState _globalState;
 
-    public Res(ProjectFilesManager projectManager, GlobalState globalState)
+    public Res(ProjectFilesManager projectManager)
     {
         _projectManager = projectManager;
-        _globalState = globalState;
     }
 
     public string GetName
@@ -85,20 +83,10 @@ public class Res : INotifyable, IRenamable
     // TODO: show toast about names
     public void SetName(string? name)
     {
-        if (name != null && _globalState.CurrentProject is not null)
+        if (name != null)
         {
-            if (_globalState.CurrentProject.IsUniqRes(name) == true)
-            {
-                Name = name;
-                _projectManager.RenameFile(
-                    Path,
-                    System.IO.Path.Combine(
-                        _globalState.CurrentProject.GetFullProjectPath(),
-                        "res",
-                        $"{Name}{Ext}"
-                    )
-                );
-            }
+            Name = name;
+            _projectManager.RenameFile(Path, System.IO.Path.Combine("res", $"{Name}{Ext}"));
         }
     }
 

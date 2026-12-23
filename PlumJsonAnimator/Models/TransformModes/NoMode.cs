@@ -1,13 +1,13 @@
 using PlumJsonAnimator.Common.Enums;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Interfaces;
+using PlumJsonAnimator.Common.States;
 
 namespace PlumJsonAnimator.Models.TransformModes;
 
 class NoMode : Mode
 {
-    public NoMode(GlobalState globalState)
-        : base(globalState)
+    public NoMode(MainEntitiesState mainEntitiesState, ProgramState programState)
+        : base(mainEntitiesState, programState)
     {
         Type = TransformModeTypes.NO;
         Name = "";

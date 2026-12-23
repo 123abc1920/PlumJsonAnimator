@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Media;
 using Newtonsoft.Json;
-using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Interfaces;
-using PlumJsonAnimator.Models.Resources;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Attachments;
+using PlumJsonAnimator.Models.Resources;
 
 namespace PlumJsonAnimator.Models.SkeletonEntities
 {
@@ -30,16 +31,13 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         public Dictionary<Slot, Attachment?> SlotAttachmentBinding =
             new Dictionary<Slot, Attachment?>();
 
-        private GlobalState _globalState;
-
-        public Skin(GlobalState globalState)
+        private Skin()
         {
-            _globalState = globalState;
             UpdateSkinAttachments();
         }
 
-        public Skin(string name, GlobalState globalState)
-            : this(globalState)
+        public Skin(string name)
+            : this()
         {
             Name = name;
         }
@@ -125,7 +123,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
             ClipAttachment? clipAttachment = null;
             foreach (var item in SlotAttachmentBinding.OrderBy(it => it.Key.CurrentDrawOrderOffset))
             {
-                if (_globalState.CurrentProject!.CurrentSkin.IsSlotDrawable(item.Key))
+                if (IsSlotDrawable(item.Key))
                 {
                     var attachment = item.Value;
                     var slot = item.Key;
@@ -288,7 +286,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
 
         public string GenerateCode()
         {
-            return JsonConvert.SerializeObject(GenerateJSONData(), _globalState.jsonSettings);
+            return JsonConvert.SerializeObject(GenerateJSONData(), Consts.JsonSettings);
         }
 
         public bool IsAttachUniq(string name)

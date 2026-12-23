@@ -11,8 +11,8 @@ class ScaleMode : Mode
     private double? startX = null;
     private double? startY = null;
 
-    public ScaleMode(GlobalState globalState)
-        : base(globalState)
+    public ScaleMode(MainEntitiesState mainEntitiesState, ProgramState programState)
+        : base(mainEntitiesState, programState)
     {
         Type = TransformModeTypes.SCALE;
         Name = "scale";
@@ -63,9 +63,9 @@ class ScaleMode : Mode
 
         if (item is Bone bone)
         {
-            if (_globalState.SetBasePos == false)
+            if (_programState.SetBasePos == false)
             {
-                var animation = _globalState.CurrentProject?.GetCurrentAnimation();
+                var animation = _mainEntitiesState.CurrentProject?.GetCurrentAnimation();
                 if (animation != null && !animation.IsRun)
                 {
                     animation.ScaleBone(bone, bone.ScaleX, bone.ScaleY, easing);

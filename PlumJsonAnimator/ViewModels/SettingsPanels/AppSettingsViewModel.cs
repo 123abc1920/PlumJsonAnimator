@@ -1,9 +1,8 @@
 using System.Collections.Generic;
-using PlumJsonAnimator.Common.PopupWindows;
-using PlumJsonAnimator.Models.Common;
 using PlumJsonAnimator.Common.Factories;
-using PlumJsonAnimator.Services;
+using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Services;
 
 namespace PlumJsonAnimator.ViewModels;
 
@@ -25,12 +24,12 @@ public partial class AppSettingsViewModel : ViewModelBase
     public List<string> Themes { get; set; } = new List<string>() { "light", "dark" };
     public string CurrentTheme
     {
-        get => GlobalState.Theme;
+        get => AppSettingsState.Theme;
         set
         {
-            if (GlobalState.Theme != value)
+            if (AppSettingsState.Theme != value)
             {
-                GlobalState.Theme = value;
+                AppSettingsState.Theme = value;
                 OnPropertyChanged(nameof(CurrentTheme));
             }
         }
@@ -50,7 +49,9 @@ public partial class AppSettingsViewModel : ViewModelBase
     }
 
     public AppSettingsViewModel(
-        GlobalState globalState,
+        ProgramState programState,
+        MainEntitiesState mainEntitiesState,
+        AppSettingsState appSettingsState,
         Dialogs dialogs,
         AppSettings appSettings,
         LocalizationService localizationService,
@@ -59,7 +60,9 @@ public partial class AppSettingsViewModel : ViewModelBase
         PlumApp plumApp
     )
         : base(
-            globalState,
+            programState,
+            mainEntitiesState,
+            appSettingsState,
             dialogs,
             appSettings,
             localizationService,

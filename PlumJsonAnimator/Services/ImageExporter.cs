@@ -26,17 +26,19 @@ namespace PlumJsonAnimator.Services
         public string ExportPath = "";
         public Control? Canvas
         {
-            get => _globalState.Canvas;
+            get => _mainEntitiesState.Canvas;
             set
             {
-                if (_globalState.Canvas != value)
+                if (_mainEntitiesState.Canvas != value)
                 {
-                    _globalState.Canvas = value;
+                    _mainEntitiesState.Canvas = value;
                 }
             }
         }
 
-        private GlobalState _globalState;
+        private AppSettingsState _appSettingsState;
+        private ProgramState _programState;
+        private MainEntitiesState _mainEntitiesState;
         private LocalizationService _localizationService;
         private CanvasRenderer _canvasRenderer;
 
@@ -45,12 +47,16 @@ namespace PlumJsonAnimator.Services
         private bool oldIsBasePose;
 
         public ImageExporter(
-            GlobalState globalState,
+            AppSettingsState appSettingsState,
+            ProgramState programState,
+            MainEntitiesState mainEntitiesState,
             LocalizationService localizationService,
             CanvasRenderer canvasRenderer
         )
         {
-            _globalState = globalState;
+            _appSettingsState = appSettingsState;
+            _programState = programState;
+            _mainEntitiesState = mainEntitiesState;
             _localizationService = localizationService;
             _canvasRenderer = canvasRenderer;
         }
@@ -61,7 +67,7 @@ namespace PlumJsonAnimator.Services
         /// <param name="canvas">Canvas that contains graphics</param>
         private RenderTargetBitmap CatchCanvas(Control? canvas)
         {
-            var captureBounds = _globalState.CaptureArea!.GetRect();
+            var captureBounds = _mainEntitiesState.CaptureArea!.GetRect();
 
             var result = new RenderTargetBitmap(
                 new PixelSize((int)captureBounds.Width, (int)captureBounds.Height),
@@ -93,20 +99,20 @@ namespace PlumJsonAnimator.Services
 
         private void InvalidateUnnesseccories()
         {
-            oldIsCaptureArea = _globalState.CaptureMode;
-            oldIsDrawBones = _globalState.DrawBones;
-            oldIsBasePose = _globalState.SetBasePos;
+            oldIsCaptureArea = _programState.CaptureMode;
+            oldIsDrawBones = _programState.DrawBones;
+            oldIsBasePose = _programState.SetBasePos;
 
-            _globalState.CaptureMode = false;
-            _globalState.DrawBones = false;
-            _globalState.SetBasePos = false;
+            _programState.CaptureMode = false;
+            _programState.DrawBones = false;
+            _programState.SetBasePos = false;
         }
 
         private void ValidateUnnesseccories()
         {
-            _globalState.CaptureMode = oldIsCaptureArea;
-            _globalState.DrawBones = oldIsDrawBones;
-            _globalState.SetBasePos = oldIsBasePose;
+            _programState.CaptureMode = oldIsCaptureArea;
+            _programState.DrawBones = oldIsDrawBones;
+            _programState.SetBasePos = oldIsBasePose;
         }
 
         /// <summary>
@@ -135,15 +141,15 @@ namespace PlumJsonAnimator.Services
             project!.CurrentAnimation!.CurrentTime = start;
             double endTime = Math.Min(project.CurrentAnimation.MaxTime(), end);
 
-            var totalFrames = (int)((endTime - start) * _globalState.FPS) + 1;
+            var totalFrames = (int)((endTime - start) * _appSettingsState.FPS) + 1;
             int frameCount = 0;
 
             var i = 0;
 
-            _globalState.CurrentProject.CurrentAnimation.SetupBones();
+            _mainEntitiesState.CurrentProject.CurrentAnimation.SetupBones();
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
-            var selectedItem = _globalState.SelectedItem;
-            _globalState.SelectedItem = null;
+            var selectedItem = _mainEntitiesState.SelectedItem;
+            _mainEntitiesState.SelectedItem = null;
 
             while (project.CurrentAnimation.CurrentTime <= endTime)
             {
@@ -165,7 +171,7 @@ namespace PlumJsonAnimator.Services
                 var percent = (int)((double)frameCount / totalFrames * 100);
                 ProgressChanged?.Invoke(this, percent);
 
-                project.CurrentAnimation.Step();
+                project.CurrentAnimation.Step(1.0 / (double)_appSettingsState.FPS);
 
                 _canvasRenderer.RedrawCanvas(Canvas, false, false);
 
@@ -179,7 +185,7 @@ namespace PlumJsonAnimator.Services
 
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
             _canvasRenderer.LoopStart();
-            _globalState.SelectedItem = selectedItem;
+            _mainEntitiesState.SelectedItem = selectedItem;
             ValidateUnnesseccories();
 
             ProgressChanged?.Invoke(this, 0);
@@ -212,15 +218,15 @@ namespace PlumJsonAnimator.Services
             project!.CurrentAnimation!.CurrentTime = start;
             double endTime = Math.Min(project.CurrentAnimation.MaxTime(), end);
 
-            var totalFrames = (int)((endTime - start) * _globalState.FPS) + 1;
+            var totalFrames = (int)((endTime - start) * _appSettingsState.FPS) + 1;
             int frameCount = 0;
 
             var i = 0;
 
-            _globalState.CurrentProject.CurrentAnimation.SetupBones();
+            _mainEntitiesState.CurrentProject.CurrentAnimation.SetupBones();
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
-            var selectedItem = _globalState.SelectedItem;
-            _globalState.SelectedItem = null;
+            var selectedItem = _mainEntitiesState.SelectedItem;
+            _mainEntitiesState.SelectedItem = null;
 
             while (project.CurrentAnimation.CurrentTime <= endTime)
             {
@@ -242,7 +248,7 @@ namespace PlumJsonAnimator.Services
                 var percent = (int)((double)frameCount / totalFrames * 100);
                 ProgressChanged?.Invoke(this, percent);
 
-                project.CurrentAnimation.Step();
+                project.CurrentAnimation.Step(1.0 / (double)_appSettingsState.FPS);
 
                 _canvasRenderer.RedrawCanvas(Canvas, false, false);
 
@@ -256,7 +262,7 @@ namespace PlumJsonAnimator.Services
 
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
             _canvasRenderer.LoopStart();
-            _globalState.SelectedItem = selectedItem;
+            _mainEntitiesState.SelectedItem = selectedItem;
             ValidateUnnesseccories();
 
             ProgressChanged?.Invoke(this, 0);
@@ -298,15 +304,15 @@ namespace PlumJsonAnimator.Services
                 project!.CurrentAnimation!.CurrentTime = start;
                 double endTime = Math.Min(project.CurrentAnimation.MaxTime(), end);
 
-                var totalFrames = (int)((endTime - start) * _globalState.FPS) + 1;
+                var totalFrames = (int)((endTime - start) * _appSettingsState.FPS) + 1;
                 int frameCount = 0;
 
                 List<Image<Rgba32>> frames = new List<Image<Rgba32>>();
 
-                _globalState.CurrentProject.CurrentAnimation.SetupBones();
+                _mainEntitiesState.CurrentProject.CurrentAnimation.SetupBones();
                 _canvasRenderer.RedrawCanvas(Canvas, false, false);
-                var selectedItem = _globalState.SelectedItem;
-                _globalState.SelectedItem = null;
+                var selectedItem = _mainEntitiesState.SelectedItem;
+                _mainEntitiesState.SelectedItem = null;
 
                 while (project.CurrentAnimation.CurrentTime <= endTime)
                 {
@@ -331,7 +337,7 @@ namespace PlumJsonAnimator.Services
                     var percent = (int)((double)frameCount / totalFrames * 100);
                     ProgressChanged?.Invoke(this, percent);
 
-                    project.CurrentAnimation.Step();
+                    project.CurrentAnimation.Step(1.0 / (double)_appSettingsState.FPS);
 
                     _canvasRenderer.RedrawCanvas(Canvas, false, false);
 
@@ -343,7 +349,7 @@ namespace PlumJsonAnimator.Services
 
                 if (frames.Count > 0)
                 {
-                    int gifFrameDelay = (int)Math.Round(100.0 / _globalState.FPS);
+                    int gifFrameDelay = (int)Math.Round(100.0 / _appSettingsState.FPS);
 
                     using (var gif = frames[0].CloneAs<Rgba32>())
                     {
@@ -374,7 +380,7 @@ namespace PlumJsonAnimator.Services
 
                 _canvasRenderer.RedrawCanvas(Canvas, false, false);
                 _canvasRenderer.LoopStart();
-                _globalState.SelectedItem = selectedItem;
+                _mainEntitiesState.SelectedItem = selectedItem;
                 ValidateUnnesseccories();
 
                 ProgressChanged?.Invoke(this, 0);
@@ -412,10 +418,10 @@ namespace PlumJsonAnimator.Services
             InvalidateUnnesseccories();
 
             project!.CurrentAnimation!.CurrentTime = start;
-            _globalState.CurrentProject.CurrentAnimation.SetupBones();
+            _mainEntitiesState.CurrentProject.CurrentAnimation.SetupBones();
             _canvasRenderer.RedrawCanvas(Canvas, false, false);
-            var selectedItem = _globalState.SelectedItem;
-            _globalState.SelectedItem = null;
+            var selectedItem = _mainEntitiesState.SelectedItem;
+            _mainEntitiesState.SelectedItem = null;
 
             Canvas!.Measure(new Avalonia.Size(double.PositiveInfinity, double.PositiveInfinity));
             Canvas!.Arrange(new Rect(Canvas.Bounds.Size));
@@ -425,7 +431,7 @@ namespace PlumJsonAnimator.Services
                 if (testBitmap == null)
                 {
                     _canvasRenderer.LoopStart();
-                    _globalState.SelectedItem = selectedItem;
+                    _mainEntitiesState.SelectedItem = selectedItem;
                     ProgressChanged?.Invoke(this, 0);
                     ValidateUnnesseccories();
                     return ExportResult.FFMPEG_ERROR;
@@ -438,7 +444,7 @@ namespace PlumJsonAnimator.Services
                 if (width <= 0 || height <= 0)
                 {
                     _canvasRenderer.LoopStart();
-                    _globalState.SelectedItem = selectedItem;
+                    _mainEntitiesState.SelectedItem = selectedItem;
                     ProgressChanged?.Invoke(this, 0);
                     ValidateUnnesseccories();
                     return ExportResult.FFMPEG_ERROR;
@@ -447,7 +453,7 @@ namespace PlumJsonAnimator.Services
                 string arguments =
                     $"-f rawvideo -pix_fmt bgra "
                     + $"-s {width}x{height} "
-                    + $"-r {_globalState.FPS} "
+                    + $"-r {_appSettingsState.FPS} "
                     + $"-i - "
                     + $"-c:v libx264 "
                     + $"-preset medium "
@@ -487,7 +493,7 @@ namespace PlumJsonAnimator.Services
                 double endTime = Math.Min(project.CurrentAnimation.MaxTime(), end);
                 int frameCount = 0;
                 bool error = false;
-                var totalFrames = (int)((endTime - start) * _globalState.FPS) + 1;
+                var totalFrames = (int)((endTime - start) * _appSettingsState.FPS) + 1;
 
                 using (var stdin = process.StandardInput.BaseStream)
                 {
@@ -547,7 +553,7 @@ namespace PlumJsonAnimator.Services
                             }
                         }
 
-                        project.CurrentAnimation.Step();
+                        project.CurrentAnimation.Step(1.0 / (double)_appSettingsState.FPS);
 
                         _canvasRenderer.RedrawCanvas(Canvas, false, false);
 
@@ -565,7 +571,7 @@ namespace PlumJsonAnimator.Services
 
                 _canvasRenderer.RedrawCanvas(Canvas, false, false);
                 _canvasRenderer.LoopStart();
-                _globalState.SelectedItem = selectedItem;
+                _mainEntitiesState.SelectedItem = selectedItem;
 
                 if (!process.WaitForExit(10000))
                 {

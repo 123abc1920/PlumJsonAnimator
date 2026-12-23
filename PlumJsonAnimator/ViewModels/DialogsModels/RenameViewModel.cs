@@ -1,9 +1,8 @@
-using PlumJsonAnimator.Common.PopupWindows;
-using PlumJsonAnimator.Models.Common;
 using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Common.Interfaces;
-using PlumJsonAnimator.Services;
+using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Services;
 
 namespace PlumJsonAnimator.ViewModels;
 
@@ -12,7 +11,9 @@ public partial class RenameViewModel : ViewModelBase
     public IRenamable? RenamableObject { get; set; } = null;
 
     public RenameViewModel(
-        GlobalState globalState,
+        ProgramState programState,
+        MainEntitiesState mainEntitiesState,
+        AppSettingsState appSettingsState,
         Dialogs dialogs,
         AppSettings appSettings,
         LocalizationService localizationService,
@@ -21,7 +22,9 @@ public partial class RenameViewModel : ViewModelBase
         PlumApp plumApp
     )
         : base(
-            globalState,
+            programState,
+            mainEntitiesState,
+            appSettingsState,
             dialogs,
             appSettings,
             localizationService,

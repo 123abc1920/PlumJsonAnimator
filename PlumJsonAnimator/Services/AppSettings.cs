@@ -21,19 +21,25 @@ namespace PlumJsonAnimator.Services
         private string AppSettingsFile;
         public AppSettingsData? _appSettings = null;
 
-        private GlobalState _globalState;
+        private AppSettingsState _appSettingsState;
+        private ProgramState _programState;
         private LocalizationService _localizationService;
 
-        public AppSettings(GlobalState globalState, LocalizationService localizationService)
+        public AppSettings(
+            AppSettingsState appSettingsState,
+            ProgramState programState,
+            LocalizationService localizationService
+        )
         {
-            _globalState = globalState;
+            _appSettingsState = appSettingsState;
             _localizationService = localizationService;
+            _programState = programState;
 
             AppSettingsPath = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "PlumJsonAnimator"
             );
-            AppSettingsFile = Path.Combine(AppSettingsPath, $"settings{_globalState.ProgramExt}");
+            AppSettingsFile = Path.Combine(AppSettingsPath, $"settings{Consts.ProgramExt}");
 
             _appSettings = new AppSettingsData()
             {
@@ -42,14 +48,14 @@ namespace PlumJsonAnimator.Services
                 Theme = "light",
                 Workspace = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                    _globalState.GlobalWorkspace,
+                    _appSettingsState.GlobalWorkspace,
                     "NewProject"
                 ),
                 Ffmpeg = "",
                 CaptureX = 0,
                 CaptureY = 0,
-                CaptureWidth = _globalState.CanvasWidth,
-                CaptureHeight = _globalState.CanvasHeight,
+                CaptureWidth = _programState.CanvasWidth,
+                CaptureHeight = _programState.CanvasHeight,
             };
         }
 
@@ -97,7 +103,7 @@ namespace PlumJsonAnimator.Services
 
             File.WriteAllText(
                 AppSettingsFile,
-                JsonConvert.SerializeObject(_appSettings, _globalState.jsonSettings)
+                JsonConvert.SerializeObject(_appSettings, Consts.JsonSettings)
             );
         }
 
@@ -151,9 +157,9 @@ namespace PlumJsonAnimator.Services
 
                     _localizationService.LoadLangResorce(newSettings.Lang);
 
-                    _globalState.Theme = newSettings.Theme;
+                    _appSettingsState.Theme = newSettings.Theme;
                     var sukiTheme = SukiTheme.GetInstance();
-                    if (_globalState.Theme == "dark")
+                    if (_appSettingsState.Theme == "dark")
                     {
                         sukiTheme.ChangeBaseTheme(ThemeVariant.Dark);
                     }
@@ -184,6 +190,11 @@ namespace PlumJsonAnimator.Services
         /// <param name="canvasHeight">Height of main canvas</param>
         public CaptureArea CreateCaptureArea(int canvasWidth, int canvasHeight)
         {
+            if (_appSettings is null)
+            {
+                return new CaptureArea(0, 0, canvasWidth, canvasHeight, this);
+            }
+
             return new CaptureArea(
                 _appSettings.CaptureX > 0 ? _appSettings.CaptureX.Value : 0,
                 _appSettings.CaptureY > 0 ? _appSettings.CaptureY.Value : 0,

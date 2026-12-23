@@ -10,17 +10,27 @@ public class CanvasRenderer
 {
     private DispatcherTimer _canvasLoop = new DispatcherTimer();
 
-    public GlobalState _globalState;
-    public JsonCode _jsonCode;
-    public JsonValidator _jsonValidator;
+    private JsonCode _jsonCode;
+    private JsonValidator _jsonValidator;
+    private ProgramState _programState;
+    private AppSettingsState _appSettingsState;
+    private MainEntitiesState _mainEntitiesState;
 
-    public CanvasRenderer(GlobalState globalState, JsonCode jsonCode, JsonValidator jsonValidator)
+    public CanvasRenderer(
+        ProgramState programState,
+        AppSettingsState appSettingsState,
+        MainEntitiesState mainEntitiesState,
+        JsonCode jsonCode,
+        JsonValidator jsonValidator
+    )
     {
-        _globalState = globalState;
+        _programState = programState;
         _jsonCode = jsonCode;
         _jsonValidator = jsonValidator;
+        _appSettingsState = appSettingsState;
+        _mainEntitiesState = mainEntitiesState;
 
-        _canvasLoop.Interval = TimeSpan.FromMilliseconds(1000 / _globalState.FPS);
+        _canvasLoop.Interval = TimeSpan.FromMilliseconds(1000 / _appSettingsState.FPS);
         _canvasLoop.Tick += UpdateCanvas;
         _canvasLoop.Start();
     }
@@ -37,17 +47,24 @@ public class CanvasRenderer
 
     private void UpdateCanvas(object? sender, EventArgs e)
     {
-        RedrawCanvas(_globalState.Canvas);
+        if (_mainEntitiesState.Canvas is not null)
+        {
+            RedrawCanvas(_mainEntitiesState.Canvas);
+        }
     }
 
     public void RedrawCanvas(Control canvas, bool? b = null, bool? a = null)
     {
-        if (_globalState.CurrentTab == 0)
+        if (_programState.CurrentTab == 0)
         {
             canvas?.InvalidateVisual();
-            _jsonCode.GenerateCode(_globalState.CurrentProject);
+
+            if (_mainEntitiesState.CurrentProject is null)
+                return;
+
+            _jsonCode.GenerateCode(_mainEntitiesState.CurrentProject);
         }
-        else if (_globalState.CurrentTab == 1)
+        else if (_programState.CurrentTab == 1)
         {
             CanGenerateProject();
         }
@@ -55,18 +72,18 @@ public class CanvasRenderer
 
     public bool CanGenerateProject()
     {
-        _globalState.JsonError.ErrorText = _jsonValidator.Validate(
-            _globalState.CurrentProject.Code
+        _mainEntitiesState.JsonError.ErrorText = _jsonValidator.Validate(
+            _mainEntitiesState.CurrentProject.Code
         );
-        if (_globalState.JsonError.IsOk)
+        if (_mainEntitiesState.JsonError.IsOk)
         {
             RegenerateResult validateResult = _jsonCode.Regenerate(
-                _globalState.CurrentProject,
+                _mainEntitiesState.CurrentProject,
                 false
             );
             if (!validateResult.IsOk)
             {
-                _globalState.JsonError.ErrorText = validateResult.Message;
+                _mainEntitiesState.JsonError.ErrorText = validateResult.Message;
                 return false;
             }
         }

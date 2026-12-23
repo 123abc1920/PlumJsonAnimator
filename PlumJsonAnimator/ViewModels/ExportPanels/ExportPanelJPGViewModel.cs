@@ -1,9 +1,9 @@
 using System.Threading.Tasks;
-using PlumJsonAnimator.Common.PopupWindows;
-using PlumJsonAnimator.Common.Factories;
-using PlumJsonAnimator.Services;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Enums;
+using PlumJsonAnimator.Common.Factories;
+using PlumJsonAnimator.Common.PopupWindows;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Services;
 
 namespace PlumJsonAnimator.ViewModels;
 
@@ -37,7 +37,9 @@ public partial class ExportPanelJPGViewModel : ViewModelBase
     }
 
     public ExportPanelJPGViewModel(
-        GlobalState globalState,
+        ProgramState programState,
+        MainEntitiesState mainEntitiesState,
+        AppSettingsState appSettingsState,
         Dialogs dialogs,
         ImageExporter imageExporter,
         AppSettings appSettings,
@@ -46,7 +48,9 @@ public partial class ExportPanelJPGViewModel : ViewModelBase
         PlumApp plumApp
     )
         : base(
-            globalState,
+            programState,
+            mainEntitiesState,
+            appSettingsState,
             dialogs,
             appSettings,
             localizationService,

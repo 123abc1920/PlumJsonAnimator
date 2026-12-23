@@ -1,10 +1,9 @@
-using ReactiveUI;
-using ReactiveUI.Fody.Helpers;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace PlumJsonAnimator.Common.States;
 
-public partial class PanelState : ReactiveObject
+public partial class PanelState : ObservableObject
 {
-    [Reactive]
-    public object? CurrentInfoPanel { get; set; }
+    [ObservableProperty]
+    private object? _currentInfoPanel;
 }

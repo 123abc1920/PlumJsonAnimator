@@ -11,13 +11,16 @@ namespace PlumJsonAnimator.Services
     /// </summary>
     public class Prettify
     {
-        private GlobalState _globalState;
         private LocalizationService _localizationService;
+        private MainEntitiesState _mainEntitiesState;
 
-        public Prettify(GlobalState globalState, LocalizationService localizationService)
+        public Prettify(
+            MainEntitiesState mainEntitiesState,
+            LocalizationService localizationService
+        )
         {
-            _globalState = globalState;
             _localizationService = localizationService;
+            _mainEntitiesState = mainEntitiesState;
         }
 
         /// <summary>
@@ -34,7 +37,7 @@ namespace PlumJsonAnimator.Services
             }
             catch (JsonReaderException ex)
             {
-                _globalState.JsonError.ErrorText = GetErrorWithContext(
+                _mainEntitiesState.JsonError.ErrorText = GetErrorWithContext(
                     text,
                     ex.LineNumber,
                     ex.LinePosition,

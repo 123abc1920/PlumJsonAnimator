@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Newtonsoft.Json;
+using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.AppEntities;
 using PlumJsonAnimator.Models.SkeletonEntities;
@@ -26,16 +27,16 @@ public class JsonCode
     }
 
     private Prettify _prettify;
-    private GlobalState _globalState;
+    private ProgramState _programState;
     private LocalizationService _localizationService;
 
     public JsonCode(
-        GlobalState globalState,
+        ProgramState programState,
         Prettify prettify,
         LocalizationService localizationService
     )
     {
-        _globalState = globalState;
+        _programState = programState;
         _prettify = prettify;
         _localizationService = localizationService;
     }
@@ -147,22 +148,25 @@ public class JsonCode
         Dictionary<string, AnimationData> animations = new Dictionary<string, AnimationData>();
         for (int i = 0; i < project.Animations.Count; i++)
         {
-            animations.Add(project.Animations[i].Name, project.Animations[i].GenerateJSONData());
+            animations.Add(
+                project.Animations[i].Name,
+                project.Animations[i].GenerateJSONData(project.MainSkeleton)
+            );
         }
 
         List<SlotData> slots = new List<SlotData>();
-        foreach (Slot s in _globalState.CurrentProject!.Slots)
+        foreach (Slot s in project!.Slots)
         {
             slots.Add(s.GenerateJSONData());
         }
 
         return new CodeData
         {
-            Skeleton = _globalState.CurrentProject.GenerateMetaData(),
+            Skeleton = project.GenerateMetaData(),
             Bones = project.MainSkeleton!.GenerateJSONData(),
             Slots = slots,
             Animations = animations,
-            Skins = _globalState.CurrentProject.GenerateSkinsJSONData(),
+            Skins = project.GenerateSkinsJSONData(),
         };
     }
 
@@ -172,10 +176,7 @@ public class JsonCode
     /// <param name="project">Project that has to get data</param>
     public void GenerateCode(Project project)
     {
-        var _text = JsonConvert.SerializeObject(
-            GenerateJSONData(project),
-            _globalState.jsonSettings
-        );
+        var _text = JsonConvert.SerializeObject(GenerateJSONData(project), Consts.JsonSettings);
 
         _text = _prettify.prettify(_text);
         project.Code = _text;
@@ -193,11 +194,10 @@ public class JsonCode
     /// }
     /// </example>
     /// <returns>ValoidResult, where UpdatedArray is selected bones</returns>
-    private RegenerateResult regenerateBones(List<BoneData> bones)
+    private RegenerateResult regenerateBones(List<BoneData> bones, Project project)
     {
         List<BoneData> newBones = bones;
-        List<BoneData> oldBones =
-            _globalState.CurrentProject!.MainSkeleton!.GenerateJSONData();
+        List<BoneData> oldBones = project.MainSkeleton!.GenerateJSONData();
         Dictionary<string, BoneData> updatedBones = RegenerateBones(
             newBones.ToDictionary(b => b.Name, b => b),
             oldBones.ToDictionary(b => b.Name, b => b)
@@ -280,10 +280,10 @@ public class JsonCode
     /// }
     /// </example>
     /// <returns>ValoidResult, where UpdatedArray is selected slots</returns>
-    private RegenerateResult regenerateSlots(List<SlotData> slots)
+    private RegenerateResult regenerateSlots(List<SlotData> slots, Project project)
     {
         List<SlotData> newSlots = slots;
-        List<SlotData> oldSlots = _globalState.CurrentProject!.GenerateSlotsJSONData();
+        List<SlotData> oldSlots = project.GenerateSlotsJSONData();
         Dictionary<string, SlotData> updatedSlots = RegenerateSlots(
             newSlots.ToDictionary(b => b.Name, b => b),
             oldSlots.ToDictionary(b => b.Name, b => b)
@@ -323,10 +323,10 @@ public class JsonCode
     /// }
     /// </example>
     /// <returns>ValoidResult, where UpdatedArray is selected skins</returns>
-    private RegenerateResult regenerateSkins(List<SkinData> skins)
+    private RegenerateResult regenerateSkins(List<SkinData> skins, Project project)
     {
         List<SkinData> newSkins = skins;
-        List<SkinData> oldSkins = _globalState.CurrentProject!.GenerateSkinsJSONData();
+        List<SkinData> oldSkins = project.GenerateSkinsJSONData();
         Dictionary<string, SkinData> updatedSkins = RegenerateSkins(
             newSkins.ToDictionary(b => b.Name, b => b),
             oldSkins.ToDictionary(b => b.Name, b => b)
@@ -366,11 +366,13 @@ public class JsonCode
     /// }
     /// </example>
     /// <returns>ValoidResult, where UpdatedArray is selected animations</returns>
-    private RegenerateResult regenerateAnimations(Dictionary<string, AnimationData> animations)
+    private RegenerateResult regenerateAnimations(
+        Dictionary<string, AnimationData> animations,
+        Project project
+    )
     {
         Dictionary<string, AnimationData> newAnimations = animations;
-        Dictionary<string, AnimationData> oldAnimations =
-            _globalState.CurrentProject!.GenerateAnimationsJSONData();
+        Dictionary<string, AnimationData> oldAnimations = project.GenerateAnimationsJSONData();
         Dictionary<string, AnimationData> updatedAnimations = RegenerateAnimations(
             newAnimations,
             oldAnimations
@@ -416,25 +418,25 @@ public class JsonCode
             return new RegenerateResult { Message = "", IsOk = false };
         }
 
-        var boneResult = regenerateBones(codeData.Bones);
+        var boneResult = regenerateBones(codeData.Bones, project);
         if (!boneResult.IsOk)
         {
             return new RegenerateResult { Message = boneResult.Message, IsOk = false };
         }
 
-        var slotResult = regenerateSlots(codeData.Slots);
+        var slotResult = regenerateSlots(codeData.Slots, project);
         if (!slotResult.IsOk)
         {
             return new RegenerateResult { Message = slotResult.Message, IsOk = false };
         }
 
-        var skinResult = regenerateSkins(codeData.Skins);
+        var skinResult = regenerateSkins(codeData.Skins, project);
         if (!skinResult.IsOk)
         {
             return new RegenerateResult { Message = skinResult.Message, IsOk = false };
         }
 
-        var animationResult = regenerateAnimations(codeData.Animations);
+        var animationResult = regenerateAnimations(codeData.Animations, project);
         if (!animationResult.IsOk)
         {
             return new RegenerateResult { Message = animationResult.Message, IsOk = false };
@@ -442,11 +444,12 @@ public class JsonCode
 
         if (needRegeneration == true)
         {
-            _globalState.CurrentProject?.RegenerateProject(
+            project.RegenerateProject(
                 (Dictionary<string, BoneData>)boneResult.UpdatedArray,
                 (Dictionary<string, SlotData>)slotResult.UpdatedArray,
                 (Dictionary<string, SkinData>)skinResult.UpdatedArray,
-                (Dictionary<string, AnimationData>)animationResult.UpdatedArray
+                (Dictionary<string, AnimationData>)animationResult.UpdatedArray,
+                _programState
             );
         }
 

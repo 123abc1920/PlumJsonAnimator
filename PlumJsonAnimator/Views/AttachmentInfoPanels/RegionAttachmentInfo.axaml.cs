@@ -1,7 +1,5 @@
-using System;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Models.Resources;
 using PlumJsonAnimator.Models.Attachments;
@@ -21,7 +19,7 @@ public partial class RegionAttachmentInfo : UserControl
             DragDrop.DragOverEvent,
             (s, e) =>
             {
-                if (e.Data.Get(Consts.RESOURCE_DRAG_DATA) is ImageRes)
+                if (e.Data.Get(Consts.ResourceDragData) is ImageRes)
                 {
                     e.DragEffects = DragDropEffects.Copy;
                     e.Handled = true;

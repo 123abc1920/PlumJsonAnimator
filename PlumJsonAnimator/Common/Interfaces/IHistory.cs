@@ -6,7 +6,7 @@ namespace PlumJsonAnimator.Common.Interfaces;
 abstract class IHistory
 {
     protected LinkedList<IPlumCommand> _commands = new LinkedList<IPlumCommand>();
-    private readonly int MAX_CAPACITY = Consts.MAX_HISTORY_CAPACITY;
+    private readonly int MAX_CAPACITY = Consts.MaxHistoryCapacity;
 
     public void Add(IPlumCommand? command)
     {

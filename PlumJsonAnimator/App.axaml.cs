@@ -35,8 +35,10 @@ public partial class App : Application
 
         services.AddSingleton<AppSettings>();
 
-        services.AddSingleton<GlobalState>();
         services.AddSingleton<PanelState>();
+        services.AddSingleton<AppSettingsState>();
+        services.AddSingleton<MainEntitiesState>();
+        services.AddSingleton<ProgramState>();
 
         services.AddSingleton<Interpolation>();
         services.AddSingleton<Engine>();
@@ -106,7 +108,7 @@ public partial class App : Application
             }
 
             var mainWindow = new MainWindow { DataContext = mainViewModelInstance };
-            mainWindow.InitViews(globalState);
+            mainWindow.InitViews();
             desktop.MainWindow = mainWindow;
         }
 

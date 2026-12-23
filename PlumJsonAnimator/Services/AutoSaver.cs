@@ -10,12 +10,18 @@ public class AutoSaver
     private PeriodicTimer? _autoSaveTimer;
     private CancellationTokenSource? _autoSaveCts;
 
-    private readonly GlobalState _globalState;
+    private readonly ProgramState _programState;
+    private readonly MainEntitiesState _mainEntitiesState;
     private readonly JsonCode _jsonCode;
 
-    public AutoSaver(GlobalState globalState, JsonCode jsonCode)
+    public AutoSaver(
+        ProgramState programState,
+        MainEntitiesState mainEntitiesState,
+        JsonCode jsonCode
+    )
     {
-        _globalState = globalState;
+        _programState = programState;
+        _mainEntitiesState = mainEntitiesState;
         _jsonCode = jsonCode;
     }
 
@@ -26,10 +32,10 @@ public class AutoSaver
 
         while (await _autoSaveTimer.WaitForNextTickAsync(_autoSaveCts.Token))
         {
-            if (_globalState.IsAutoSave)
+            if (_programState.IsAutoSave)
             {
-                _globalState.CurrentProject?.AutoSaveProjectSettings(_jsonCode);
-                _globalState.LastSaveTime = DateTime.Now;
+                _mainEntitiesState.CurrentProject?.AutoSaveProjectSettings(_jsonCode);
+                _programState.LastSaveTime = DateTime.Now;
             }
         }
     }

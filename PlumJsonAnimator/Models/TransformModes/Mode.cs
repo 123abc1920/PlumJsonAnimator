@@ -1,7 +1,7 @@
-using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Common.Interfaces;
-using PlumJsonAnimator.Models.Common;
 using PlumJsonAnimator.Common.Enums;
+using PlumJsonAnimator.Common.Interfaces;
+using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Models.Common;
 
 namespace PlumJsonAnimator.Models.TransformModes;
 
@@ -13,11 +13,13 @@ public abstract class Mode
     public TransformModeTypes Type { get; set; }
     public string Name { get; set; } = "";
 
-    protected GlobalState _globalState;
+    protected MainEntitiesState _mainEntitiesState;
+    protected ProgramState _programState;
 
-    public Mode(GlobalState globalState)
+    public Mode(MainEntitiesState mainEntitiesState, ProgramState appSettingsState)
     {
-        _globalState = globalState;
+        _mainEntitiesState = mainEntitiesState;
+        _programState = appSettingsState;
     }
 
     public abstract void ClearMode();

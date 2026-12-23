@@ -14,15 +14,24 @@ namespace PlumJsonAnimator.Services
         private DispatcherTimer _animationLoop = new DispatcherTimer();
         private Animation? _currentAnimation;
 
-        private GlobalState _globalState;
+        private ProgramState _programState;
+        private AppSettingsState _appSettingsState;
+        private MainEntitiesState _mainEntitiesState;
         private CanvasRenderer _canvasRenderer;
 
-        public Engine(GlobalState globalState, CanvasRenderer canvasRenderer)
+        public Engine(
+            ProgramState globalState,
+            AppSettingsState appSettingsState,
+            MainEntitiesState mainEntitiesState,
+            CanvasRenderer canvasRenderer
+        )
         {
-            _globalState = globalState;
+            _programState = globalState;
+            _appSettingsState = appSettingsState;
             _canvasRenderer = canvasRenderer;
+            _mainEntitiesState = mainEntitiesState;
 
-            _animationLoop.Interval = TimeSpan.FromSeconds(1.0 / (double)_globalState.FPS);
+            _animationLoop.Interval = TimeSpan.FromSeconds(1.0 / (double)_appSettingsState.FPS);
             _animationLoop.Tick += AnimStep;
         }
 
@@ -30,8 +39,8 @@ namespace PlumJsonAnimator.Services
         {
             if (_currentAnimation != null)
             {
-                _currentAnimation.Step();
-                _globalState.OnTimeUpdated();
+                _currentAnimation.Step(1.0 / (double)_appSettingsState.FPS);
+                _programState.OnTimeUpdated();
             }
         }
 
@@ -62,9 +71,12 @@ namespace PlumJsonAnimator.Services
 
         private void UpdateCanvas(object? sender, EventArgs e)
         {
-            if (_globalState.CurrentTab == 0)
+            if (_programState.CurrentTab == 0)
             {
-                UpdateCanvas(_globalState.Canvas);
+                if (_mainEntitiesState.Canvas is not null)
+                {
+                    UpdateCanvas(_mainEntitiesState.Canvas);
+                }
             }
         }
 

@@ -16,20 +16,20 @@ public partial class BoneInfo : UserControl, IInfoPanel
 {
     public static PanelTypes InfoPanelType => PanelTypes.BONEINFO;
 
-    public BoneInfo(GlobalState globalState, HistoryManager historyManager)
+    public BoneInfo(MainEntitiesState mainEntitiesState, HistoryManager historyManager)
     {
         InitializeComponent();
-        DataContext = new BoneInfoViewModel(globalState, historyManager);
+        DataContext = new BoneInfoViewModel(mainEntitiesState, historyManager);
     }
 
     private void OnSlotSelectionChanged(object sender, TappedEventArgs e)
     {
-        Slot selectedSlot = SlotsList.SelectedItem as Slot;
+        Slot? selectedSlot = SlotsList.SelectedItem as Slot;
         if (selectedSlot != null)
         {
             if (DataContext is BoneInfoViewModel viewModel)
             {
-                viewModel.GlobalState.SelectedItem = selectedSlot;
+                viewModel.MainEntitiesState.SelectedItem = selectedSlot;
             }
         }
     }
@@ -48,7 +48,7 @@ public partial class BoneInfo : UserControl, IInfoPanel
         if (item is ListBoxItem listBoxItem)
         {
             if (
-                e.Data.Get(Consts.RESOURCE_DRAG_DATA) is ImageRes imageRes
+                e.Data.Get(Consts.ResourceDragData) is ImageRes imageRes
                 && listBoxItem.DataContext is Slot slot
             )
             {
@@ -77,6 +77,6 @@ public partial class BoneInfo : UserControl, IInfoPanel
 
     public static IInfoPanel Create(InfoPanelDTO infoPanelDTO)
     {
-        return new BoneInfo(infoPanelDTO.GlobalState!, infoPanelDTO.HistoryManager!);
+        return new BoneInfo(infoPanelDTO.MainEntitiesState!, infoPanelDTO.HistoryManager!);
     }
 }

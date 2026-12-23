@@ -1,23 +1,22 @@
 using System;
 using Newtonsoft.Json;
+using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Converters;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Easing;
 
 namespace PlumJsonAnimator.Common.Interfaces;
 
-public abstract class IKeyframeType(GlobalState globalState, IEasing curve, double time)
+public abstract class IKeyframeType(IEasing curve, double time)
 {
     protected double _time = time;
     public IEasing Curve { get; set; } = curve;
 
     public abstract IKeyframeTypeData GenerateJSONData();
 
-    protected GlobalState _globalState = globalState;
-
     public String GenerateCode()
     {
-        return JsonConvert.SerializeObject(GenerateJSONData(), _globalState.jsonSettings);
+        return JsonConvert.SerializeObject(GenerateJSONData(), Consts.JsonSettings);
     }
 }
 

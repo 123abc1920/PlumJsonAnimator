@@ -5,8 +5,8 @@ using Avalonia.Media;
 using Newtonsoft.Json;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.DTO;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Interfaces;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.Views;
 using ReactiveUI;
@@ -57,13 +57,13 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         {
             get
             {
-                if (_globalState == null)
+                if (_programState == null)
                     return 0;
-                return _globalState.SetBasePos ? BaseX : BaseX + AnimX;
+                return _programState.SetBasePos ? BaseX : BaseX + AnimX;
             }
             set
             {
-                if (_globalState.SetBasePos)
+                if (_programState.SetBasePos)
                 {
                     BaseX = value;
                 }
@@ -78,13 +78,13 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         {
             get
             {
-                if (_globalState == null)
+                if (_programState == null)
                     return 0;
-                return _globalState.SetBasePos ? BaseY : BaseY + AnimY;
+                return _programState.SetBasePos ? BaseY : BaseY + AnimY;
             }
             set
             {
-                if (_globalState.SetBasePos)
+                if (_programState.SetBasePos)
                 {
                     BaseY = value;
                 }
@@ -99,13 +99,13 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         {
             get
             {
-                if (_globalState == null)
+                if (_programState == null)
                     return 0;
-                return _globalState.SetBasePos ? BaseA : (AnimA == 0 ? BaseA : AnimA);
+                return _programState.SetBasePos ? BaseA : (AnimA == 0 ? BaseA : AnimA);
             }
             set
             {
-                if (_globalState.SetBasePos)
+                if (_programState.SetBasePos)
                 {
                     BaseA = value;
                 }
@@ -134,8 +134,8 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         {
             get
             {
-                double localX = BaseX + (_globalState.SetBasePos ? 0 : AnimX);
-                double localY = BaseY + (_globalState.SetBasePos ? 0 : AnimY);
+                double localX = BaseX + (_programState.SetBasePos ? 0 : AnimX);
+                double localY = BaseY + (_programState.SetBasePos ? 0 : AnimY);
 
                 if (Parent != null)
                 {
@@ -151,8 +151,8 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         {
             get
             {
-                double localY = BaseY + (_globalState.SetBasePos ? 0 : AnimY);
-                double localX = BaseX + (_globalState.SetBasePos ? 0 : AnimX);
+                double localY = BaseY + (_programState.SetBasePos ? 0 : AnimY);
+                double localX = BaseX + (_programState.SetBasePos ? 0 : AnimX);
 
                 if (Parent != null)
                 {
@@ -184,11 +184,11 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         private ObservableCollection<Slot> _slots = new ObservableCollection<Slot>();
         public ObservableCollection<Slot> Slots => _slots;
 
-        public void UpdateSlots()
+        public void UpdateSlots(Skin skin)
         {
             _slots.Clear();
 
-            var newSlots = _globalState.CurrentProject?.CurrentSkin?.GetSlots(this);
+            var newSlots = skin.GetSlots(this);
             if (newSlots != null)
             {
                 foreach (var slot in newSlots)
@@ -229,9 +229,9 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
 
         public PanelTypes PanelType => PanelTypes.BONEINFO;
 
-        private GlobalState _globalState;
+        private ProgramState _programState;
 
-        protected Bone()
+        public Bone(string name, ProgramState programState)
         {
             this.WhenAnyValue(x => x.BaseX, x => x.AnimX)
                 .Subscribe(_ => this.RaisePropertyChanged(nameof(X)));
@@ -243,50 +243,19 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
                 .Subscribe(_ => this.RaisePropertyChanged(nameof(A)));
 
             BoneColor = GenerateRandomColor();
-        }
 
-        public Bone(GlobalState globalState, LocalizationService localizationService)
-            : this()
-        {
-            Name = "root";
-
-            _globalState = globalState;
-        }
-
-        public Bone(
-            GlobalState globalState,
-            Bone parent,
-            int id,
-            LocalizationService localizationService
-        )
-            : this()
-        {
-            _id = id;
-            string name = "bone";
-            Name = $"{name}{Counter.GenerateNamePostfix()}";
-
-            _globalState = globalState;
-        }
-
-        public Bone(GlobalState globalState, Bone parent, LocalizationService localizationService)
-            : this()
-        {
-            string name = "bone";
-            Name = $"{name}{Counter.GenerateNamePostfix()}";
-
-            Parent = parent;
-
-            _globalState = globalState;
-        }
-
-        public Bone(GlobalState globalState, string name, LocalizationService localizationService)
-            : this()
-        {
             Name = name;
-            _id = 100;
-
-            _globalState = globalState;
+            _programState = programState;
         }
+
+        public Bone(ProgramState programState, Bone parent)
+            : this($"bone{Counter.GenerateNamePostfix()}", programState)
+        {
+            Parent = parent;
+        }
+
+        public Bone(ProgramState programState)
+            : this("root", programState) { }
 
         public void AddChildren(Bone bone)
         {
@@ -327,7 +296,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
                 double localX = dx * inv11 + dy * inv21;
                 double localY = dx * inv12 + dy * inv22;
 
-                if (_globalState.SetBasePos)
+                if (_programState.SetBasePos)
                 {
                     BaseX = localX;
                     BaseY = localY;
@@ -340,7 +309,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
             }
             else
             {
-                if (_globalState.SetBasePos)
+                if (_programState.SetBasePos)
                 {
                     BaseX = x;
                     BaseY = y;
@@ -416,7 +385,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
             ShearY = y;
         }
 
-        private void DrawThisBone(DrawingContext context)
+        private void DrawThisBone(DrawingContext context, IBrush line, IBrush dot)
         {
             double endX = GlobalX + (LengthX * G11);
             double endY = GlobalY + (LengthX * G12);
@@ -424,10 +393,10 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
             Point start = new Point(GlobalX, GlobalY);
             Point end = new Point(endX, endY);
 
-            var bonePen = new Pen(_globalState.GetLineBoneColor(this), 3);
+            var bonePen = new Pen(line, 3);
             context.DrawLine(bonePen, start, end);
 
-            var jointBrush = _globalState.GetDotBoneColor(this);
+            var jointBrush = dot;
             context.DrawEllipse(jointBrush, null, start, 4, 4);
         }
 
@@ -436,7 +405,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         /// </summary>
         public void DrawBone(DrawingContext context)
         {
-            DrawThisBone(context);
+            DrawThisBone(context, AppColors.Aqua, AppColors.Green);
             foreach (var childBone in Children)
             {
                 childBone.DrawBone(context);
@@ -445,7 +414,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
 
         public void Draw(DrawingContext context)
         {
-            DrawThisBone(context);
+            DrawThisBone(context, AppColors.Blue, AppColors.Red);
         }
 
         /// <summary>
@@ -531,7 +500,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         /// </summary>
         public string GenerateCode()
         {
-            return JsonConvert.SerializeObject(GenerateJSONData(), _globalState.jsonSettings);
+            return JsonConvert.SerializeObject(GenerateJSONData(), Consts.JsonSettings);
         }
 
         /// <summary>
@@ -540,12 +509,9 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
         /// <param name="name">New name</param>
         public void SetName(string? name)
         {
-            if (_globalState.CurrentProject.IsUniqBone(name) == true)
+            if (name != null)
             {
-                if (name != null)
-                {
-                    Name = name;
-                }
+                Name = name;
             }
         }
 

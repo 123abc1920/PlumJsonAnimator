@@ -10,20 +10,17 @@ namespace PlumJsonAnimator.Common.Factories;
 /// </summary>
 public class TransformModeFactory
 {
-    private GlobalState _globalState;
     private readonly Dictionary<TransformModeTypes, Mode> _modes;
 
-    public TransformModeFactory(GlobalState globalState)
+    public TransformModeFactory(MainEntitiesState mainEntitiesState, ProgramState programState)
     {
-        _globalState = globalState;
-
         _modes = new Dictionary<TransformModeTypes, Mode>
         {
-            [TransformModeTypes.NO] = new NoMode(globalState),
-            [TransformModeTypes.TRANSLATE] = new TransformMode(globalState),
-            [TransformModeTypes.ROTATE] = new RotateMode(globalState),
-            [TransformModeTypes.SCALE] = new ScaleMode(globalState),
-            [TransformModeTypes.SHEAR] = new ShearMode(globalState),
+            [TransformModeTypes.NO] = new NoMode(mainEntitiesState, programState),
+            [TransformModeTypes.TRANSLATE] = new TransformMode(mainEntitiesState, programState),
+            [TransformModeTypes.ROTATE] = new RotateMode(mainEntitiesState, programState),
+            [TransformModeTypes.SCALE] = new ScaleMode(mainEntitiesState, programState),
+            [TransformModeTypes.SHEAR] = new ShearMode(mainEntitiesState, programState),
         };
     }
 

@@ -8,10 +8,9 @@ using Newtonsoft.Json;
 using PlumJsonAnimator.Common.Commands;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Factories;
+using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Attachments;
-using PlumJsonAnimator.Models.Common;
-using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.Resources;
 using PlumJsonAnimator.Models.SkeletonEntities;
 using PlumJsonAnimator.Models.TransformModes;
@@ -63,9 +62,7 @@ public partial class Project : INotifyable
 
     private ProjectSettings _projectSettings;
 
-    private GlobalState _globalState;
     private Interpolation _interpolation;
-    private LocalizationService _localizationService;
     private EasingFactory _easingFactory;
     private AttachmentFactory _attachmentFactory;
 
@@ -112,37 +109,35 @@ public partial class Project : INotifyable
     }
 
     public Project(
-        GlobalState globalState,
+        ProgramState programState,
         Interpolation interpolation,
-        LocalizationService localizationService,
         EasingFactory easingFactory,
-        AttachmentFactory attachmentFactory
+        AttachmentFactory attachmentFactory,
+        Mode mode
     )
     {
-        MainSkeleton = new Skeleton(globalState, localizationService);
-        Animations.Add(new Animation(globalState, interpolation, easingFactory));
+        MainSkeleton = new Skeleton(programState);
+        Animations.Add(new Animation(interpolation, easingFactory));
         CurrentAnimation = Animations[0];
-        Skins.Add(new Skin(globalState));
+        Skins.Add(new Skin($"skin{Counter.GenerateNamePostfix()}"));
         CurrentSkin = Skins[0];
 
-        CurrentMode = new NoMode(globalState);
+        CurrentMode = mode;
 
-        _globalState = globalState;
         _interpolation = interpolation;
-        _localizationService = localizationService;
         _easingFactory = easingFactory;
         _attachmentFactory = attachmentFactory;
     }
 
     public Project(
+        ProgramState programState,
         ProjectSettings projectSettings,
-        GlobalState globalState,
         Interpolation interpolation,
-        LocalizationService localizationService,
         EasingFactory easingFactory,
-        AttachmentFactory attachmentFactory
+        AttachmentFactory attachmentFactory,
+        Mode mode
     )
-        : this(globalState, interpolation, localizationService, easingFactory, attachmentFactory)
+        : this(programState, interpolation, easingFactory, attachmentFactory, mode)
     {
         _projectSettings = projectSettings;
         SetupProjectSettings(projectSettings.GetSettingsData());
@@ -164,7 +159,6 @@ public partial class Project : INotifyable
     public Animation AddAnimation()
     {
         Animation newAnimation = new Animation(
-            _globalState,
             _interpolation,
             _easingFactory,
             $"anim{Counter.GenerateNamePostfix()}"
@@ -189,7 +183,7 @@ public partial class Project : INotifyable
 
     public Skin AddSkin()
     {
-        Skin newSkin = new Skin($"skin{Counter.GenerateNamePostfix()}", _globalState);
+        Skin newSkin = new Skin($"skin{Counter.GenerateNamePostfix()}");
         Skins.Add(newSkin);
         return newSkin;
     }
@@ -224,10 +218,6 @@ public partial class Project : INotifyable
     public void DrawSlots(DrawingContext context)
     {
         CurrentSkin.DrawSkin(context);
-        if (_globalState.SelectedItem is Slot slot)
-        {
-            slot.DrawSlotSelection(context);
-        }
     }
 
     public string GetFullProjectPath()
@@ -278,7 +268,7 @@ public partial class Project : INotifyable
 
         foreach (Animation a in Animations)
         {
-            animData.Add(a.Name, a.GenerateJSONData());
+            animData.Add(a.Name, a.GenerateJSONData(MainSkeleton));
         }
 
         return animData;
@@ -379,7 +369,7 @@ public partial class Project : INotifyable
         Slots.Add(s);
     }
 
-    private void RecreateBones(Dictionary<string, BoneData> bones)
+    private void RecreateBones(Dictionary<string, BoneData> bones, ProgramState programState)
     {
         List<Bone> bonesToRemove = new List<Bone>();
 
@@ -408,7 +398,7 @@ public partial class Project : INotifyable
 
         foreach (var bone in bones)
         {
-            Bone b = new Bone(_globalState, bone.Key, _localizationService);
+            Bone b = new Bone(bone.Key, programState);
             b.BaseX = bone.Value.X;
             b.BaseY = bone.Value.Y;
             b.BaseA = bone.Value.Rotation;
@@ -456,7 +446,7 @@ public partial class Project : INotifyable
 
         if (MainSkeleton.Bones.Count <= 0)
         {
-            MainSkeleton.Bones.Add(new Bone(_globalState, _localizationService));
+            MainSkeleton.Bones.Add(new Bone(programState));
             MainSkeleton.RootBones = new ObservableCollection<Bone>() { MainSkeleton.Bones[0] };
         }
     }
@@ -486,7 +476,11 @@ public partial class Project : INotifyable
 
         foreach (var slot in slots)
         {
-            Slot s = new Slot(_globalState, slot.Key, MainSkeleton.GetBoneByName(slot.Value.Bone));
+            Slot s = new Slot(
+                CurrentAnimation,
+                slot.Key,
+                MainSkeleton.GetBoneByName(slot.Value.Bone)
+            );
 
             var targetBone = MainSkeleton.GetBoneByName(slot.Value.Bone);
             if (targetBone != null && !targetBone.Slots.Contains(s))
@@ -502,13 +496,11 @@ public partial class Project : INotifyable
             slot.BoundedBone?.Slots.Remove(slot);
             Slots.Remove(slot);
         }
-
-        _globalState.SelectedItem = null;
     }
 
     private void RecreateAnimations(Dictionary<string, AnimationData> animations)
     {
-        foreach (Slot s in _globalState.CurrentProject.Slots)
+        foreach (Slot s in Slots)
         {
             s.DrawOrders.Clear();
         }
@@ -519,7 +511,7 @@ public partial class Project : INotifyable
         {
             if (animations.TryGetValue(animation.Name, out AnimationData animationData))
             {
-                if (animation.GenerateJSONData() != animationData)
+                if (animation.GenerateJSONData(MainSkeleton) != animationData)
                 {
                     animation.BoneAnimationBinding = new Dictionary<Bone, BoneAnimation>();
                     foreach (string name in animationData.Bones.Keys)
@@ -605,12 +597,7 @@ public partial class Project : INotifyable
 
         foreach (var animation in animations)
         {
-            Animation a = new Animation(
-                _globalState,
-                _interpolation,
-                _easingFactory,
-                animation.Key
-            );
+            Animation a = new Animation(_interpolation, _easingFactory, animation.Key);
             a.BoneAnimationBinding = new Dictionary<Bone, BoneAnimation>();
             var animationData = animation.Value;
 
@@ -670,7 +657,7 @@ public partial class Project : INotifyable
 
         if (Animations.Count <= 0)
         {
-            Animations.Add(new Animation(_globalState, _interpolation, _easingFactory));
+            Animations.Add(new Animation(_interpolation, _easingFactory));
         }
         CurrentAnimation = Animations[0];
     }
@@ -699,7 +686,7 @@ public partial class Project : INotifyable
                                     Res = GetResByName(attach.Name),
                                     AttachmentData = attach,
                                     Name = attach.Name,
-                                    CurrentProject = _globalState.CurrentProject,
+                                    CurrentProject = this,
                                 }
                             );
                             if (a is not null)
@@ -719,7 +706,7 @@ public partial class Project : INotifyable
 
         foreach (var skin in skins)
         {
-            Skin s = new Skin(skin.Key, _globalState);
+            Skin s = new Skin(skin.Key);
             var skinData = skin.Value;
             s.SlotAttachmentBinding = new Dictionary<Slot, Attachment>();
             foreach (string slotName in skinData.Attachments.Keys)
@@ -735,7 +722,7 @@ public partial class Project : INotifyable
                             Name = attach.Name,
                             AttachmentData = attach,
                             Res = GetResByName(attach.Name),
-                            CurrentProject = _globalState.CurrentProject,
+                            CurrentProject = this,
                         }
                     );
                     if (a is not null)
@@ -754,7 +741,7 @@ public partial class Project : INotifyable
 
         if (Skins.Count <= 0)
         {
-            Skins.Add(new Skin(_globalState));
+            Skins.Add(new Skin($"skin{Counter.GenerateNamePostfix()}"));
         }
         CurrentSkin = Skins[0];
     }
@@ -766,10 +753,11 @@ public partial class Project : INotifyable
         Dictionary<string, BoneData> bones,
         Dictionary<string, SlotData> slots,
         Dictionary<string, SkinData> skins,
-        Dictionary<string, AnimationData> animations
+        Dictionary<string, AnimationData> animations,
+        ProgramState programState
     )
     {
-        RecreateBones(bones);
+        RecreateBones(bones, programState);
         RecreateSlots(slots);
         RecreateAnimations(animations);
         RecreateSkins(skins);
@@ -832,7 +820,7 @@ public partial class Project : INotifyable
     {
         string project = JsonConvert.SerializeObject(
             jsonCode.GenerateJSONData(this),
-            _globalState.jsonSettings
+            Consts.JsonSettings
         );
         _projectSettings.WriteProjectJSON(project);
     }
@@ -841,7 +829,7 @@ public partial class Project : INotifyable
     {
         string project = JsonConvert.SerializeObject(
             jsonCode.GenerateJSONData(this),
-            _globalState.jsonSettings
+            Consts.JsonSettings
         );
 
         _projectSettings.WriteAutoSave(project);

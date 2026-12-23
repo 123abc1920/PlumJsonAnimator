@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Newtonsoft.Json;
+using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Services;
 
@@ -12,23 +13,29 @@ namespace PlumJsonAnimator.Models.AppEntities;
 public class ProjectSettings
 {
     private AppSettings _appSettings;
-    private GlobalState _globalState;
+    private AppSettingsState _appSettingsState;
+    private ProgramState _programState;
 
     private const string BASE_ANIM =
         "{'skeleton':{'spine':'4.3.2'},'bones':[{'name':'root','x':100.0,'y':100.0}],'slots':[],'skins':[{'name':'default','attachments':{}}],'animations':{'anim0':{'bones':{},'drawOrder':[]}}}";
 
     private SettingsData _settingsData;
 
-    public ProjectSettings(AppSettings appSettings, GlobalState globalState)
+    public ProjectSettings(
+        AppSettings appSettings,
+        AppSettingsState appSettingsState,
+        ProgramState programState
+    )
     {
         _appSettings = appSettings;
-        _globalState = globalState;
+        _appSettingsState = appSettingsState;
+        _programState = programState;
 
         _settingsData = new SettingsData()
         {
             Path = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                _globalState.GlobalWorkspace
+                _appSettingsState.GlobalWorkspace
             ),
             Name = "NewProject",
             Spine = "4.3.2",
@@ -39,9 +46,10 @@ public class ProjectSettings
     public ProjectSettings(
         string settingsPathFile,
         AppSettings appSettings,
-        GlobalState globalState
+        AppSettingsState appSettingsState,
+        ProgramState programState
     )
-        : this(appSettings, globalState)
+        : this(appSettings, appSettingsState, programState)
     {
         if (!File.Exists(settingsPathFile))
         {
@@ -71,9 +79,10 @@ public class ProjectSettings
         string path,
         string name,
         AppSettings appSettings,
-        GlobalState globalState
+        AppSettingsState appSettingsState,
+        ProgramState programState
     )
-        : this(appSettings, globalState)
+        : this(appSettings, appSettingsState, programState)
     {
         if (!File.Exists(path))
         {
@@ -110,14 +119,17 @@ public class ProjectSettings
 
         if (
             !File.Exists(
-                Path.Combine(_appSettings._appSettings!.Workspace, _globalState.SettingsFileName)
+                Path.Combine(
+                    _appSettings._appSettings!.Workspace,
+                    _appSettingsState.SettingsFileName
+                )
             )
         )
         {
             File.Create(
                     Path.Combine(
                         _appSettings._appSettings!.Workspace,
-                        _globalState.SettingsFileName
+                        _appSettingsState.SettingsFileName
                     )
                 )
                 .Close();
@@ -128,14 +140,14 @@ public class ProjectSettings
     {
         string settingsPath = Path.Combine(
             _appSettings._appSettings!.Workspace,
-            _globalState.SettingsFileName
+            _appSettingsState.SettingsFileName
         );
 
         ExistOrCreateProjectDirs();
 
         File.WriteAllText(
             settingsPath,
-            JsonConvert.SerializeObject(_settingsData, _globalState.jsonSettings)
+            JsonConvert.SerializeObject(_settingsData, Consts.JsonSettings)
         );
     }
 
@@ -149,7 +161,7 @@ public class ProjectSettings
 
         File.WriteAllText(
             filePath,
-            JsonConvert.SerializeObject(_settingsData, _globalState.jsonSettings)
+            JsonConvert.SerializeObject(_settingsData, Consts.JsonSettings)
         );
     }
 
@@ -157,7 +169,7 @@ public class ProjectSettings
     {
         string settingsPath = Path.Combine(
             _appSettings._appSettings!.Workspace,
-            _globalState.SettingsFileName
+            _appSettingsState.SettingsFileName
         );
         WriteProjectInFile(settingsPath, jsonifyedProject);
     }
@@ -166,7 +178,7 @@ public class ProjectSettings
     {
         string settingsPath = Path.Combine(
             _appSettings._appSettings!.Workspace,
-            _globalState.AutoSaveFile
+            _programState.AutoSaveFile
         );
         Console.WriteLine(settingsPath);
         WriteProjectInFile(settingsPath, jsonifyedProject);
@@ -194,7 +206,7 @@ public class ProjectSettings
     {
         string settingsPath = Path.Combine(
             _appSettings._appSettings!.Workspace,
-            _globalState.SettingsFileName
+            _appSettingsState.SettingsFileName
         );
 
         return ReadFile(settingsPath);

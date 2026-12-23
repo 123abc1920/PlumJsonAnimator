@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
+using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Enums;
 using PlumJsonAnimator.Common.Interfaces;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Common;
 using PlumJsonAnimator.Models.KeyFarames;
 using PlumJsonAnimator.Services;
@@ -35,12 +35,10 @@ public class BoneAnimation
     private double _shearStart,
         _shearEnd;
 
-    private GlobalState _globalState;
     private Interpolation _interpolation;
 
-    public BoneAnimation(GlobalState globalState, Interpolation interpolation)
+    public BoneAnimation(Interpolation interpolation)
     {
-        _globalState = globalState;
         _interpolation = interpolation;
     }
 
@@ -55,11 +53,11 @@ public class BoneAnimation
     {
         if (_translateKeyframes.ContainsKey(time))
         {
-            _translateKeyframes[time] = new TranslateKeyFrame(_globalState, time, x, y, easing);
+            _translateKeyframes[time] = new TranslateKeyFrame(time, x, y, easing);
         }
         else
         {
-            _translateKeyframes.Add(time, new TranslateKeyFrame(_globalState, time, x, y, easing));
+            _translateKeyframes.Add(time, new TranslateKeyFrame(time, x, y, easing));
         }
     }
 
@@ -73,11 +71,11 @@ public class BoneAnimation
     {
         if (_rotateKeyframes.ContainsKey(time))
         {
-            _rotateKeyframes[time] = new RotateKeyFrame(_globalState, time, value, easing);
+            _rotateKeyframes[time] = new RotateKeyFrame(time, value, easing);
         }
         else
         {
-            _rotateKeyframes.Add(time, new RotateKeyFrame(_globalState, time, value, easing));
+            _rotateKeyframes.Add(time, new RotateKeyFrame(time, value, easing));
         }
     }
 
@@ -85,14 +83,11 @@ public class BoneAnimation
     {
         if (_shearKeyframes.ContainsKey(time))
         {
-            _shearKeyframes[time] = new ShearKeyFrame(_globalState, time, shearX, shearY, easing);
+            _shearKeyframes[time] = new ShearKeyFrame(time, shearX, shearY, easing);
         }
         else
         {
-            _shearKeyframes.Add(
-                time,
-                new ShearKeyFrame(_globalState, time, shearX, shearY, easing)
-            );
+            _shearKeyframes.Add(time, new ShearKeyFrame(time, shearX, shearY, easing));
         }
     }
 
@@ -100,14 +95,11 @@ public class BoneAnimation
     {
         if (_scaleKeyframes.ContainsKey(time))
         {
-            _scaleKeyframes[time] = new ScaleKeyFrame(_globalState, time, scaleX, scaleY, easing);
+            _scaleKeyframes[time] = new ScaleKeyFrame(time, scaleX, scaleY, easing);
         }
         else
         {
-            _scaleKeyframes.Add(
-                time,
-                new ScaleKeyFrame(_globalState, time, scaleX, scaleY, easing)
-            );
+            _scaleKeyframes.Add(time, new ScaleKeyFrame(time, scaleX, scaleY, easing));
         }
     }
 
@@ -658,7 +650,7 @@ public class BoneAnimation
 
     public string GenerateCode()
     {
-        return JsonConvert.SerializeObject(GenerateJSONData(), _globalState.jsonSettings);
+        return JsonConvert.SerializeObject(GenerateJSONData(), Consts.JsonSettings);
     }
 
     /// <summary>

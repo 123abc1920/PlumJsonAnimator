@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Avalonia.Media;
 using Newtonsoft.Json;
-using PlumJsonAnimator.Common.States;
+using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Interfaces;
+using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Services;
 
 namespace PlumJsonAnimator.Models.SkeletonEntities
@@ -19,40 +20,25 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
             new ObservableCollection<Bone>();
 
         private int _last_bone_id = 0;
-        private GlobalState _globalState;
-        private LocalizationService _localizationService;
 
-        public Skeleton(GlobalState globalState, LocalizationService localizationService)
+        public Skeleton(ProgramState programState)
         {
-            var root = new Bone(globalState, localizationService);
+            var root = new Bone(programState);
             Bones.Add(root);
             RootBones.Add(root);
 
             _last_bone_id++;
-
-            _globalState = globalState;
-            _localizationService = localizationService;
         }
 
         /// <summary>
         /// Adds new bone into skeleton. Binds it with existing parent bone
         /// </summary>
         /// <param name="parentId">Parent bone id</param>
-        public Bone AddBoneToParent(int parentId)
+        public Bone AddBoneToParent(ProgramState programState, Bone parent)
         {
-            Bone parentBone = RootBones[0];
-            foreach (Bone b in Bones)
-            {
-                if (b._id == parentId)
-                {
-                    parentBone = b;
-                    break;
-                }
-            }
-            Bone newBone = new Bone(_globalState, parentBone, _last_bone_id, _localizationService);
+            Bone newBone = new Bone(programState, parent);
             Bones.Add(newBone);
-            parentBone.AddChildren(newBone);
-            _last_bone_id++;
+            parent.AddChildren(newBone);
 
             return newBone;
         }
@@ -116,7 +102,7 @@ namespace PlumJsonAnimator.Models.SkeletonEntities
 
         public String GenerateCode()
         {
-            return JsonConvert.SerializeObject(GenerateJSONData(), _globalState.jsonSettings);
+            return JsonConvert.SerializeObject(GenerateJSONData(), Consts.JsonSettings);
         }
     }
 

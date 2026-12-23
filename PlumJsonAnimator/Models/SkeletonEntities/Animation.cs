@@ -2,13 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Newtonsoft.Json;
-using PlumJsonAnimator.Models.Common;
 using PlumJsonAnimator.Models.TransformModes;
 using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Services;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Enums;
+using PlumJsonAnimator.Common.Constants;
 
 namespace PlumJsonAnimator.Models.SkeletonEntities;
 
@@ -48,28 +47,24 @@ public class Animation : INotifyable
     public Dictionary<Bone, BoneAnimation> BoneAnimationBinding =
         new Dictionary<Bone, BoneAnimation>();
 
-    private GlobalState _globalState;
     private Interpolation _interpolation;
     private EasingFactory _easingFactory;
 
     public Animation(
-        GlobalState globalState,
         Interpolation interpolation,
         EasingFactory easingFactory
     )
     {
-        _globalState = globalState;
         _interpolation = interpolation;
         _easingFactory = easingFactory;
     }
 
     public Animation(
-        GlobalState globalState,
         Interpolation interpolation,
         EasingFactory easingFactory,
         string name
     )
-        : this(globalState, interpolation, easingFactory)
+        : this(interpolation, easingFactory)
     {
         Name = name;
     }
@@ -90,7 +85,7 @@ public class Animation : INotifyable
     {
         foreach (Slot s in slots)
         {
-            s.UpdateDrawOrderOffset();
+            s.UpdateDrawOrderOffset(this);
         }
     }
 
@@ -105,9 +100,9 @@ public class Animation : INotifyable
     /// <summary>
     /// Makes animation step
     /// </summary>
-    public void Step()
+    public void Step(double step)
     {
-        CurrentTime += 1.0 / (double)_globalState.FPS;
+        CurrentTime += step;
         SetupBones();
     }
 
@@ -160,7 +155,7 @@ public class Animation : INotifyable
     /// <summary>
     /// Turn animation data into JSON object
     /// </summary>
-    public AnimationData GenerateJSONData()
+    public AnimationData GenerateJSONData(Skeleton skeleton)
     {
         var animationData = new AnimationData();
 
@@ -173,7 +168,7 @@ public class Animation : INotifyable
 
         var drawOrders = new List<DrawOrderItem>();
 
-        foreach (Bone b in _globalState.CurrentProject.MainSkeleton.Bones)
+        foreach (Bone b in skeleton.Bones)
         {
             var slots = b.Slots;
             Dictionary<double, DrawOrderItem> drawOrderItems =
@@ -219,9 +214,9 @@ public class Animation : INotifyable
     /// <summary>
     /// Turn animation JSON object into JSON string
     /// </summary>
-    public string GenerateCode()
+    public string GenerateCode(Skeleton skeleton)
     {
-        return JsonConvert.SerializeObject(GenerateJSONData(), _globalState.jsonSettings);
+        return JsonConvert.SerializeObject(GenerateJSONData(skeleton), Consts.JsonSettings);
     }
 
     /// <summary>
@@ -275,7 +270,7 @@ public class Animation : INotifyable
 
         if (!BoneAnimationBinding.ContainsKey(b))
         {
-            BoneAnimationBinding.Add(b, new BoneAnimation(_globalState, _interpolation));
+            BoneAnimationBinding.Add(b, new BoneAnimation(_interpolation));
         }
     }
 

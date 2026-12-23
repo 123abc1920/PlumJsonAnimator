@@ -6,395 +6,369 @@ using Avalonia.Media;
 using Newtonsoft.Json;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.DTO;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Interfaces;
 using PlumJsonAnimator.Models.Attachments;
 using PlumJsonAnimator.Views;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 
-namespace PlumJsonAnimator.Models.SkeletonEntities
+namespace PlumJsonAnimator.Models.SkeletonEntities;
+
+/// <summary>
+/// Provides methods for work with slots
+/// </summary>
+public class Slot : ReactiveObject, IRenamable, IPresentableItem
 {
-    /// <summary>
-    /// Provides methods for work with slots
-    /// </summary>
-    public class Slot : ReactiveObject, IRenamable, IPresentableItem
+    public double LocalX = 0;
+    public double LocalY = 0;
+    public double LocalA = 0;
+
+    [Reactive]
+    public string Name { get; set; } = "";
+
+    [Reactive]
+    public Attachment? CurrentAttachment { get; set; }
+
+    public PanelTypes PanelType => PanelTypes.SLOTINFO;
+
+    public double X
     {
-        public double LocalX = 0;
-        public double LocalY = 0;
-        public double LocalA = 0;
-
-        [Reactive]
-        public string Name { get; set; } = "";
-
-        [Reactive]
-        public Attachment? CurrentAttachment { get; set; }
-
-        public PanelTypes PanelType => PanelTypes.SLOTINFO;
-
-        public double X
+        get => BoundedBone != null ? BoundedBone.X + LocalX : LocalX;
+        set
         {
-            get => BoundedBone != null ? BoundedBone.X + LocalX : LocalX;
-            set
-            {
-                LocalX = BoundedBone != null ? value - BoundedBone.X : value;
-                this.RaisePropertyChanged(nameof(X));
-            }
+            LocalX = BoundedBone != null ? value - BoundedBone.X : value;
+            this.RaisePropertyChanged(nameof(X));
         }
+    }
 
-        public double Y
+    public double Y
+    {
+        get => BoundedBone != null ? BoundedBone.Y + LocalY : LocalY;
+        set
         {
-            get => BoundedBone != null ? BoundedBone.Y + LocalY : LocalY;
-            set
-            {
-                LocalY = BoundedBone != null ? value - BoundedBone.Y : value;
-                this.RaisePropertyChanged(nameof(Y));
-            }
+            LocalY = BoundedBone != null ? value - BoundedBone.Y : value;
+            this.RaisePropertyChanged(nameof(Y));
         }
+    }
 
-        public double A
+    public double A
+    {
+        get => BoundedBone != null ? BoundedBone.A + LocalA : LocalA;
+        set
         {
-            get => BoundedBone != null ? BoundedBone.A + LocalA : LocalA;
-            set
-            {
-                LocalA = BoundedBone != null ? value - BoundedBone.A : value;
-                this.RaisePropertyChanged(nameof(A));
-            }
+            LocalA = BoundedBone != null ? value - BoundedBone.A : value;
+            this.RaisePropertyChanged(nameof(A));
         }
+    }
 
-        /// <summary>
-        /// Sets actual attachment to slot according current skin
-        /// </summary>
-        public void UpdateAttachment(Attachment? attachment)
+    /// <summary>
+    /// Sets actual attachment to slot according current skin
+    /// </summary>
+    public void UpdateAttachment(Attachment? attachment)
+    {
+        if (attachment == null)
+            return;
+
+        CurrentAttachment = attachment;
+        if (
+            CurrentAttachment != null
+            && BoundedBone != null
+            && CurrentAttachment.AttachmentType == AttachmentTypes.REGION
+        )
         {
-            if (attachment == null)
-                return;
+            var regionAttachment = (RegionAttachment)CurrentAttachment;
 
-            CurrentAttachment = attachment;
-            if (
-                CurrentAttachment != null
-                && BoundedBone != null
-                && CurrentAttachment.AttachmentType == AttachmentTypes.REGION
-            )
-            {
-                var regionAttachment = (RegionAttachment)CurrentAttachment;
+            LocalX = regionAttachment.X;
+            LocalY = regionAttachment.Y;
+            LocalA = regionAttachment.A;
 
-                LocalX = regionAttachment.X;
-                LocalY = regionAttachment.Y;
-                LocalA = regionAttachment.A;
+            var size = regionAttachment.GetSize();
+            LengthX = size["width"] ?? LengthX;
+            LengthY = size["height"] ?? LengthY;
 
-                var size = regionAttachment.GetSize();
-                LengthX = size["width"] ?? LengthX;
-                LengthY = size["height"] ?? LengthY;
-
-                this.RaisePropertyChanged(nameof(X));
-                this.RaisePropertyChanged(nameof(Y));
-                this.RaisePropertyChanged(nameof(A));
-            }
+            this.RaisePropertyChanged(nameof(X));
+            this.RaisePropertyChanged(nameof(Y));
+            this.RaisePropertyChanged(nameof(A));
         }
+    }
 
-        public SortedDictionary<double, DrawOrderOffset> DrawOrders =
-            new SortedDictionary<double, DrawOrderOffset>();
+    public SortedDictionary<double, DrawOrderOffset> DrawOrders =
+        new SortedDictionary<double, DrawOrderOffset>();
 
-        public bool isUpdatingFromCode;
+    public bool isUpdatingFromCode;
 
-        [Reactive]
-        public int CurrentDrawOrderOffset { get; set; }
+    [Reactive]
+    public int CurrentDrawOrderOffset { get; set; }
 
-        /// <summary>
-        /// Updates draw order offset according current animation time
-        /// </summary>
-        public void UpdateDrawOrderOffset()
+    /// <summary>
+    /// Updates draw order offset according current animation time
+    /// </summary>
+    public void UpdateDrawOrderOffset(Animation animation)
+    {
+        double currTime = animation.CurrentTime;
+
+        double? foundKey = null;
+        foreach (var key in DrawOrders.Keys)
         {
-            double currTime = _globalState.CurrentProject.CurrentAnimation.CurrentTime;
-
-            double? foundKey = null;
-            foreach (var key in DrawOrders.Keys)
-            {
-                if (key <= currTime)
-                    foundKey = key;
-                else
-                    break;
-            }
-
-            var value = foundKey.HasValue ? DrawOrders[foundKey.Value] : null;
-            if (value != null)
-            {
-                isUpdatingFromCode = true;
-                CurrentDrawOrderOffset = value.Offset;
-                isUpdatingFromCode = false;
-            }
+            if (key <= currTime)
+                foundKey = key;
             else
-            {
-                isUpdatingFromCode = true;
-                CurrentDrawOrderOffset = 0;
-                isUpdatingFromCode = false;
-            }
+                break;
         }
 
-        public double LengthX { get; set; } = 100;
-        public double LengthY { get; set; } = 100;
-
-        private Bone? _boundedBone;
-        public Bone? BoundedBone
+        var value = foundKey.HasValue ? DrawOrders[foundKey.Value] : null;
+        if (value != null)
         {
-            get => _boundedBone;
-            set
+            isUpdatingFromCode = true;
+            CurrentDrawOrderOffset = value.Offset;
+            isUpdatingFromCode = false;
+        }
+        else
+        {
+            isUpdatingFromCode = true;
+            CurrentDrawOrderOffset = 0;
+            isUpdatingFromCode = false;
+        }
+    }
+
+    public double LengthX { get; set; } = 100;
+    public double LengthY { get; set; } = 100;
+
+    private Bone? _boundedBone;
+    public Bone? BoundedBone
+    {
+        get => _boundedBone;
+        set
+        {
+            if (_boundedBone != value)
             {
-                if (_boundedBone != value)
+                _boundedBone = value;
+                if (value != null)
                 {
-                    _boundedBone = value;
-                    if (value != null)
-                    {
-                        Move(value.GlobalX + X, value.GlobalY + Y);
-                    }
-                    this.RaisePropertyChanged();
+                    Move(value.GlobalX + X, value.GlobalY + Y);
                 }
+                this.RaisePropertyChanged();
             }
         }
+    }
 
-        public double ScaleX { get; set; } = 1;
-        public double ScaleY { get; set; } = 1;
+    public double ScaleX { get; set; } = 1;
+    public double ScaleY { get; set; } = 1;
 
-        public double GlobalX
+    public double GlobalX
+    {
+        get
         {
-            get
+            double globalX = LocalX;
+
+            if (BoundedBone != null)
             {
-                double globalX = LocalX;
-
-                if (BoundedBone != null)
-                {
-                    double rad = BoundedBone.GlobalA * Math.PI / 180;
-                    double rotatedX = LocalX * Math.Cos(rad) - LocalY * Math.Sin(rad);
-                    globalX = BoundedBone.GlobalX + rotatedX;
-                }
-
-                return globalX;
+                double rad = BoundedBone.GlobalA * Math.PI / 180;
+                double rotatedX = LocalX * Math.Cos(rad) - LocalY * Math.Sin(rad);
+                globalX = BoundedBone.GlobalX + rotatedX;
             }
-        }
 
-        public double GlobalY
+            return globalX;
+        }
+    }
+
+    public double GlobalY
+    {
+        get
         {
-            get
+            double globalY = LocalY;
+
+            if (BoundedBone != null)
             {
-                double globalY = LocalY;
-
-                if (BoundedBone != null)
-                {
-                    double rad = BoundedBone.GlobalA * Math.PI / 180;
-                    double rotatedY = LocalX * Math.Sin(rad) + LocalY * Math.Cos(rad);
-                    globalY = BoundedBone.GlobalY + rotatedY;
-                }
-
-                return globalY;
+                double rad = BoundedBone.GlobalA * Math.PI / 180;
+                double rotatedY = LocalX * Math.Sin(rad) + LocalY * Math.Cos(rad);
+                globalY = BoundedBone.GlobalY + rotatedY;
             }
-        }
 
-        public double GlobalA
+            return globalY;
+        }
+    }
+
+    public double GlobalA
+    {
+        get
         {
-            get
+            double globalAngle = LocalA;
+
+            if (BoundedBone != null)
             {
-                double globalAngle = LocalA;
-
-                if (BoundedBone != null)
-                {
-                    globalAngle = BoundedBone.GlobalA + LocalA;
-                }
-
-                return globalAngle;
+                globalAngle = BoundedBone.GlobalA + LocalA;
             }
+
+            return globalAngle;
         }
+    }
 
-        private GlobalState _globalState;
+    public Slot(Animation animation, string name, Bone b)
+    {
+        this.WhenAnyValue(x => x.CurrentDrawOrderOffset)
+            .Where(_ => !isUpdatingFromCode)
+            .Subscribe(value =>
+            {
+                if (animation == null)
+                    return;
 
-        private Slot(GlobalState _globalState)
+                double currTime = animation.CurrentTime;
+                if (DrawOrders.ContainsKey(currTime))
+                {
+                    DrawOrders[currTime].Offset = value;
+                }
+                else
+                {
+                    DrawOrders.Add(currTime, new DrawOrderOffset() { Slot = Name, Offset = value });
+                }
+            });
+
+        this.WhenAnyValue(x => x.BoundedBone)
+            .Subscribe(_ =>
+            {
+                this.RaisePropertyChanged(nameof(X));
+                this.RaisePropertyChanged(nameof(Y));
+                this.RaisePropertyChanged(nameof(A));
+            });
+
+        Name = name;
+        BoundedBone = b;
+    }
+
+    /// <summary>
+    /// Moves slot to target position
+    /// </summary>
+    /// <param name="x">Target x coordinate</param>
+    /// <param name="y">Target y coordinate</param>
+    public void Move(double x, double y)
+    {
+        if (BoundedBone != null)
         {
-            this.WhenAnyValue(x => x.CurrentDrawOrderOffset)
-                .Where(_ => !isUpdatingFromCode)
-                .Subscribe(value =>
-                {
-                    if (_globalState?.CurrentProject?.CurrentAnimation == null)
-                        return;
-
-                    double currTime = _globalState.CurrentProject.CurrentAnimation.CurrentTime;
-                    if (DrawOrders.ContainsKey(currTime))
-                    {
-                        DrawOrders[currTime].Offset = value;
-                    }
-                    else
-                    {
-                        DrawOrders.Add(
-                            currTime,
-                            new DrawOrderOffset() { Slot = Name, Offset = value }
-                        );
-                    }
-                });
-
-            this.WhenAnyValue(x => x.BoundedBone)
-                .Subscribe(_ =>
-                {
-                    this.RaisePropertyChanged(nameof(X));
-                    this.RaisePropertyChanged(nameof(Y));
-                    this.RaisePropertyChanged(nameof(A));
-                });
+            double dx = x - BoundedBone.GlobalX;
+            double dy = y - BoundedBone.GlobalY;
+            double rad = -BoundedBone.GlobalA * Math.PI / 180;
+            LocalX = dx * Math.Cos(rad) - dy * Math.Sin(rad);
+            LocalY = dx * Math.Sin(rad) + dy * Math.Cos(rad);
         }
+        else
+        {
+            LocalX = x;
+            LocalY = y;
+        }
+        CurrentAttachment?.SetPos(LocalX, LocalY, LocalA);
+    }
 
-        public Slot(GlobalState globalState, string name, Bone b)
-            : this(globalState)
+    /// <summary>
+    /// Changes slot size
+    /// </summary>
+    /// <param name="x">X click coordinate</param>
+    /// <param name="y">Y click coordinate</param>
+    public void Scale(double x, double y)
+    {
+        if (CurrentAttachment != null)
+        {
+            LengthX *= x;
+            LengthY *= y;
+
+            ScaleX = x;
+            ScaleY = y;
+
+            CurrentAttachment.SetSize(LengthX, LengthY);
+        }
+    }
+
+    /// <summary>
+    /// Rotates slot
+    /// </summary>
+    /// <param name="a">Target angle</param>
+    public void Rotate(double a)
+    {
+        if (BoundedBone != null)
+        {
+            LocalA = a - BoundedBone.A;
+        }
+        else
+        {
+            LocalA = a;
+        }
+        CurrentAttachment?.SetPos(LocalX, LocalY, LocalA);
+    }
+
+    private static readonly IPen SelectedSlotPen = new Pen(AppColors.Red, 2);
+
+    public void DrawSlotSelection(DrawingContext context)
+    {
+        var rect = new Rect(GlobalX - 5, GlobalY - 5, 10, 10);
+        context.DrawRectangle(null, SelectedSlotPen, rect);
+    }
+
+    public void Draw(DrawingContext context)
+    {
+        DrawSlotSelection(context);
+    }
+
+    public SlotData GenerateJSONData()
+    {
+        return new SlotData
+        {
+            Name = Name,
+            Bone = BoundedBone?.Name,
+            Attachment = CurrentAttachment?.Name,
+        };
+    }
+
+    public string GenerateCode()
+    {
+        return JsonConvert.SerializeObject(GenerateJSONData(), Consts.JsonSettings);
+    }
+
+    /// <summary>
+    /// Sets name to IRenamble object
+    /// </summary>
+    /// <param name="name">New name</param>
+    public void SetName(string? name)
+    {
+        if (name != null)
         {
             Name = name;
-            BoundedBone = b;
-            _globalState = globalState;
-        }
-
-        public Slot(GlobalState globalState, Bone b)
-            : this(globalState)
-        {
-            Name = $"slot{Counter.GenerateNamePostfix()}";
-            BoundedBone = b;
-            _globalState = globalState;
-        }
-
-        /// <summary>
-        /// Moves slot to target position
-        /// </summary>
-        /// <param name="x">Target x coordinate</param>
-        /// <param name="y">Target y coordinate</param>
-        public void Move(double x, double y)
-        {
-            if (BoundedBone != null)
-            {
-                double dx = x - BoundedBone.GlobalX;
-                double dy = y - BoundedBone.GlobalY;
-                double rad = -BoundedBone.GlobalA * Math.PI / 180;
-                LocalX = dx * Math.Cos(rad) - dy * Math.Sin(rad);
-                LocalY = dx * Math.Sin(rad) + dy * Math.Cos(rad);
-            }
-            else
-            {
-                LocalX = x;
-                LocalY = y;
-            }
-            CurrentAttachment?.SetPos(LocalX, LocalY, LocalA);
-        }
-
-        /// <summary>
-        /// Changes slot size
-        /// </summary>
-        /// <param name="x">X click coordinate</param>
-        /// <param name="y">Y click coordinate</param>
-        public void Scale(double x, double y)
-        {
-            if (CurrentAttachment != null)
-            {
-                LengthX *= x;
-                LengthY *= y;
-
-                ScaleX = x;
-                ScaleY = y;
-
-                CurrentAttachment.SetSize(LengthX, LengthY);
-            }
-        }
-
-        /// <summary>
-        /// Rotates slot
-        /// </summary>
-        /// <param name="a">Target angle</param>
-        public void Rotate(double a)
-        {
-            if (BoundedBone != null)
-            {
-                LocalA = a - BoundedBone.A;
-            }
-            else
-            {
-                LocalA = a;
-            }
-            CurrentAttachment?.SetPos(LocalX, LocalY, LocalA);
-        }
-
-        private static readonly IPen SelectedSlotPen = new Pen(AppColors.Red, 2);
-
-        public void DrawSlotSelection(DrawingContext context)
-        {
-            if (_globalState.IsSlotSelected(this))
-            {
-                var rect = new Rect(GlobalX - 5, GlobalY - 5, 10, 10);
-                context.DrawRectangle(null, SelectedSlotPen, rect);
-            }
-        }
-
-        public void Draw(DrawingContext context)
-        {
-            DrawSlotSelection(context);
-        }
-
-        public SlotData GenerateJSONData()
-        {
-            return new SlotData
-            {
-                Name = Name,
-                Bone = BoundedBone?.Name,
-                Attachment = CurrentAttachment?.Name,
-            };
-        }
-
-        public string GenerateCode()
-        {
-            return JsonConvert.SerializeObject(GenerateJSONData(), _globalState.jsonSettings);
-        }
-
-        /// <summary>
-        /// Sets name to IRenamble object
-        /// </summary>
-        /// <param name="name">New name</param>
-        public void SetName(string? name)
-        {
-            if (_globalState.CurrentProject.IsUniqSlot(name))
-            {
-                if (name != null)
-                {
-                    Name = name;
-                }
-            }
-        }
-
-        public InfoPanelDTO GetInfoPanelDTO()
-        {
-            return new InfoPanelDTO() { Slot = this };
-        }
-
-        public void Shear(double x, double y)
-        {
-            return;
-        }
-
-        public string GetName
-        {
-            get => Name;
-            set
-            {
-                if (Name != value)
-                {
-                    Name = value;
-                }
-            }
         }
     }
 
-    /// <summary>
-    /// Slot JSON data
-    /// </summary>
-    public class SlotData
+    public InfoPanelDTO GetInfoPanelDTO()
     {
-        [JsonProperty("name")]
-        public string Name { get; set; } = "";
-
-        [JsonProperty("bone", NullValueHandling = NullValueHandling.Ignore)]
-        public string? Bone { get; set; }
-
-        [JsonProperty("attachment", NullValueHandling = NullValueHandling.Ignore)]
-        public string? Attachment { get; set; }
+        return new InfoPanelDTO() { Slot = this };
     }
+
+    public void Shear(double x, double y)
+    {
+        return;
+    }
+
+    public string GetName
+    {
+        get => Name;
+        set
+        {
+            if (Name != value)
+            {
+                Name = value;
+            }
+        }
+    }
+}
+
+/// <summary>
+/// Slot JSON data
+/// </summary>
+public class SlotData
+{
+    [JsonProperty("name")]
+    public string Name { get; set; } = "";
+
+    [JsonProperty("bone", NullValueHandling = NullValueHandling.Ignore)]
+    public string? Bone { get; set; }
+
+    [JsonProperty("attachment", NullValueHandling = NullValueHandling.Ignore)]
+    public string? Attachment { get; set; }
 }

@@ -18,8 +18,8 @@ class ShearMode : Mode
     private const double Sensitivity = 0.5;
     private const double LockThreshold = 5.0;
 
-    public ShearMode(GlobalState globalState)
-        : base(globalState)
+    public ShearMode(MainEntitiesState mainEntitiesState, ProgramState programState)
+        : base(mainEntitiesState, programState)
     {
         Type = TransformModeTypes.SHEAR;
         Name = "shear";
@@ -78,9 +78,9 @@ class ShearMode : Mode
 
         if (item is Bone bone)
         {
-            if (_globalState.SetBasePos == false)
+            if (_programState.SetBasePos == false)
             {
-                var animation = _globalState.CurrentProject?.GetCurrentAnimation();
+                var animation = _mainEntitiesState.CurrentProject?.GetCurrentAnimation();
                 if (animation != null && !animation.IsRun)
                 {
                     animation.ShearBone(bone, bone.ShearX, bone.ShearY, easing);

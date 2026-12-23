@@ -12,19 +12,19 @@ public partial class SlotInfo : UserControl, IInfoPanel
     public static PanelTypes InfoPanelType => PanelTypes.SLOTINFO;
 
     public SlotInfo(
-        GlobalState globalState,
+        MainEntitiesState mainEntitiesState,
         HistoryManager historyManager,
         AttachmentFactory attachmentFactory
     )
     {
         InitializeComponent();
-        DataContext = new SlotInfoViewModel(globalState, historyManager, attachmentFactory);
+        DataContext = new SlotInfoViewModel(mainEntitiesState, historyManager, attachmentFactory);
     }
 
     public static IInfoPanel Create(InfoPanelDTO infoPanelDTO)
     {
         return new SlotInfo(
-            infoPanelDTO.GlobalState!,
+            infoPanelDTO.MainEntitiesState!,
             infoPanelDTO.HistoryManager!,
             infoPanelDTO.AttachmentFactory!
         );

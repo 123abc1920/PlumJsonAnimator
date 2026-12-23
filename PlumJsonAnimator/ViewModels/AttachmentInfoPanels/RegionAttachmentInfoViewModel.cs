@@ -36,7 +36,7 @@ public partial class RegionAttachmentInfoViewModel : ReactiveObject
         {
             if (
                 parameter is DragEventArgs e
-                && e.Data.Get(Consts.RESOURCE_DRAG_DATA) is ImageRes droppedImage
+                && e.Data.Get(Consts.ResourceDragData) is ImageRes droppedImage
             )
             {
                 Image = droppedImage;

@@ -1,4 +1,3 @@
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Common.Interfaces;
 
 namespace PlumJsonAnimator.Models.KeyFarames;
@@ -8,8 +7,8 @@ class ShearKeyFrame : IKeyframeType
     public double X { get; private set; }
     public double Y { get; private set; }
 
-    public ShearKeyFrame(GlobalState globalState, double time, double x, double y, IEasing easing)
-        : base(globalState, easing, time)
+    public ShearKeyFrame(double time, double x, double y, IEasing easing)
+        : base(easing, time)
     {
         X = x;
         Y = y;
