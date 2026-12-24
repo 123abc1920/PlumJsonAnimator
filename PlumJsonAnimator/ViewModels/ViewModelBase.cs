@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PlumJsonAnimator.Common.Factories;
@@ -23,6 +24,7 @@ public class ViewModelBase : ObservableObject, INotifyPropertyChanged
     protected ImageExporter _imageExporter;
     protected ViewModelFactory _viewModelFactory;
     public PlumApp PlumApp { get; set; }
+    protected ProjectFilesManager _projectFilesManager;
 
     public List<string> Langs
     {
@@ -81,6 +83,13 @@ public class ViewModelBase : ObservableObject, INotifyPropertyChanged
     public Project? CurrentProject
     {
         get => MainEntitiesState.CurrentProject;
+        set
+        {
+            if (value != MainEntitiesState.CurrentProject)
+            {
+                MainEntitiesState.CurrentProject = value;
+            }
+        }
     }
 
     private bool _isAnimMode = true;
@@ -99,15 +108,27 @@ public class ViewModelBase : ObservableObject, INotifyPropertyChanged
 
     public void RenameProject(SettingsData settingsData)
     {
-        bool isSuccess = PlumApp.RenameProject(settingsData);
+        settingsData.Anim = CurrentProject!.Code;
 
-        if (isSuccess)
-        {
-            Popups.ShowPopup(
-                GetMessage(LocalizationConsts.SAVED),
-                GetMessage(LocalizationConsts.INFO_MESSAGE)
-            );
-        }
+        var oldName = CurrentProject!.Name;
+        var oldPath = CurrentProject.ProjectPath;
+
+        var oldDir = Path.Combine(oldPath, oldName);
+        var newDir = Path.Combine(CurrentProject.ProjectPath, settingsData.Name);
+
+        _projectFilesManager.CopyDir(oldDir, newDir);
+
+        CurrentProject.SetupProjectSettings(settingsData);
+        _appSettings.ChangeProject(settingsData);
+
+        _projectFilesManager.MoveRes(CurrentProject);
+
+        CurrentProject.SaveProjectSettings();
+
+        Popups.ShowPopup(
+            GetMessage(LocalizationConsts.SAVED),
+            GetMessage(LocalizationConsts.INFO_MESSAGE)
+        );
     }
 
     protected void OpenRenameDialog(IRenamable? renamableObject)
@@ -133,7 +154,7 @@ public class ViewModelBase : ObservableObject, INotifyPropertyChanged
 
     public string GetMessage(LocalizationConsts constStr)
     {
-        return PlumApp.GetMessage(constStr);
+        return _localizationService.GetMessage(constStr);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

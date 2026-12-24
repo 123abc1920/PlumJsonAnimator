@@ -816,13 +816,15 @@ public partial class Project : INotifyable
         _projectSettings.SaveSettings();
     }
 
-    public void SaveProject(JsonCode jsonCode)
+    public bool SaveProject(JsonCode jsonCode)
     {
         string project = JsonConvert.SerializeObject(
             jsonCode.GenerateJSONData(this),
             Consts.JsonSettings
         );
         _projectSettings.WriteProjectJSON(project);
+
+        return true;
     }
 
     public void AutoSaveProjectSettings(JsonCode jsonCode)

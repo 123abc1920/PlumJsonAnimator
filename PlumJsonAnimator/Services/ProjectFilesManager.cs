@@ -8,6 +8,7 @@ using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.AppEntities;
 using PlumJsonAnimator.Models.Resources;
+using static PlumJsonAnimator.Services.JsonCode;
 
 namespace PlumJsonAnimator.Services
 {
@@ -18,14 +19,20 @@ namespace PlumJsonAnimator.Services
     {
         private MainEntitiesState _mainEntitiesState;
         private LocalizationService _localizationService;
+        private JsonCode _jsonCode;
+        private HistoryManager _historyManager;
 
         public ProjectFilesManager(
             MainEntitiesState mainEntitiesState,
-            LocalizationService localizationService
+            LocalizationService localizationService,
+            JsonCode jsonCode,
+            HistoryManager historyManager
         )
         {
             _mainEntitiesState = mainEntitiesState;
             _localizationService = localizationService;
+            _jsonCode = jsonCode;
+            _historyManager = historyManager;
         }
 
         /// <summary>
@@ -263,6 +270,19 @@ namespace PlumJsonAnimator.Services
                 return "";
 
             return Path.Combine(GetProjectDir(project), "res", resName);
+        }
+
+        public void InitProject(Project project)
+        {
+            _mainEntitiesState.CurrentProject = project;
+
+            LoadRes(project);
+
+            RegenerateResult regenerateResult = _jsonCode.Regenerate(project, true);
+            _mainEntitiesState.JsonError.IsOk = regenerateResult.IsOk;
+            _mainEntitiesState.JsonError.ErrorText = regenerateResult.Message;
+
+            _historyManager.Clear();
         }
     }
 }

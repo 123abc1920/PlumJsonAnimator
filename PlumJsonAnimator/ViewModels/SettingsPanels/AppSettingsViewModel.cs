@@ -37,15 +37,13 @@ public partial class AppSettingsViewModel : ViewModelBase
 
     public void SaveSettings(AppSettingsData data)
     {
-        bool isSuccess = PlumApp.SaveSettings(data);
+        _appSettings.SetSettings(data);
+        _localizationService.LoadLangResorce(data.Lang);
 
-        if (isSuccess)
-        {
-            Popups.ShowPopup(
-                GetMessage(LocalizationConsts.SAVED),
-                GetMessage(LocalizationConsts.INFO_MESSAGE)
-            );
-        }
+        Popups.ShowPopup(
+            GetMessage(LocalizationConsts.SAVED),
+            GetMessage(LocalizationConsts.INFO_MESSAGE)
+        );
     }
 
     public AppSettingsViewModel(

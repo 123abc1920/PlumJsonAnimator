@@ -1,4 +1,3 @@
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.Resources;
 using PlumJsonAnimator.Services;
 
@@ -6,12 +5,10 @@ namespace PlumJsonAnimator.Common.Factories;
 
 public class ResFactory
 {
-    private readonly GlobalState _globalState;
     private readonly ProjectFilesManager _projectFilesManager;
 
-    public ResFactory(GlobalState globalState, ProjectFilesManager projectFilesManager)
+    public ResFactory(ProjectFilesManager projectFilesManager)
     {
-        _globalState = globalState;
         _projectFilesManager = projectFilesManager;
     }
 
@@ -22,11 +19,11 @@ public class ResFactory
             case ResTypes.IMAGE:
                 if (resDTO is not null)
                 {
-                    return new ImageRes(_projectFilesManager, _globalState, resDTO);
+                    return new ImageRes(_projectFilesManager, resDTO);
                 }
                 else
                 {
-                    return new ImageRes(_projectFilesManager, _globalState);
+                    return new ImageRes(_projectFilesManager);
                 }
         }
 

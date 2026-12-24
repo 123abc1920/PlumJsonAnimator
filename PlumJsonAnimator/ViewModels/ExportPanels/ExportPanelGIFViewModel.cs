@@ -67,6 +67,12 @@ public partial class ExportPanelGIFViewModel : ViewModelBase
 
     public async Task<ExportResult> ExportAsGif(double start, double end, string outputFolder)
     {
-        return await PlumApp.ExportAsGif(start, end, outputFolder);
+        ExportResult result = await _imageExporter.ExportAsGif(
+            start,
+            end,
+            outputFolder,
+            CurrentProject
+        );
+        return result;
     }
 }

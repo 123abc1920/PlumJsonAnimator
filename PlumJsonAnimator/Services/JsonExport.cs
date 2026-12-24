@@ -2,7 +2,6 @@ using System.IO;
 using Newtonsoft.Json;
 using PlumJsonAnimator.Common.Constants;
 using PlumJsonAnimator.Common.Enums;
-using PlumJsonAnimator.Common.States;
 using PlumJsonAnimator.Models.AppEntities;
 
 namespace PlumJsonAnimator.Services
@@ -14,19 +13,16 @@ namespace PlumJsonAnimator.Services
     {
         private JsonValidator _jsonValidator;
         private JsonCode _jsonCode;
-        private GlobalState _globalState;
         private LocalizationService _localizationService;
 
         public JsonExport(
             JsonValidator jsonValidator,
             JsonCode jsonCode,
-            GlobalState globalState,
             LocalizationService localizationService
         )
         {
             _jsonValidator = jsonValidator;
             _jsonCode = jsonCode;
-            _globalState = globalState;
             _localizationService = localizationService;
         }
 

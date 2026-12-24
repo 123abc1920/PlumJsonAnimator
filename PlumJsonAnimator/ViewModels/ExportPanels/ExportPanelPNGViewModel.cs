@@ -69,6 +69,12 @@ public partial class ExportPanelPNGViewModel : ViewModelBase
 
     public async Task<ExportResult> ExportAsPng(double start, double end, string outputFolder)
     {
-        return await PlumApp.ExportAsPng(start, end, outputFolder);
+        ExportResult result = await _imageExporter.ExportAsPng(
+            start,
+            end,
+            outputFolder,
+            CurrentProject
+        );
+        return result;
     }
 }

@@ -192,11 +192,28 @@ public partial class MainWindow : SukiWindow
                         viewModel.CurrentBone
                     );
                 }
-                viewModel.PlumApp.ChangeBoneStatus(
-                    _oldBoneStatus.Copy(),
-                    newBoneStatus,
-                    viewModel.IsAnimMode
-                );
+                // TODO: remove from PlumApp
+                // viewModel.PlumApp.ChangeBoneStatus(
+                //     _oldBoneStatus.Copy(),
+                //     newBoneStatus,
+                //     viewModel.IsAnimMode
+                // );
+                // plumapp:
+                //             public void ChangeBoneStatus(BoneStatus oldBoneStatus, BoneStatus newBoneStatus, bool isAnim)
+                // {
+                //     if (_globalState.SelectedItem is Bone bone)
+                //     {
+                //         ChangeBoneStatusCommand changeBoneStatusCommand = new ChangeBoneStatusCommand(
+                //             bone,
+                //             oldBoneStatus,
+                //             newBoneStatus,
+                //             _globalState.CurrentProject.CurrentAnimation,
+                //             isAnim,
+                //             _globalState.CurrentProject.CurrentAnimation.CurrentTime
+                //         );
+                //         _historyManager.DoCommand(changeBoneStatusCommand);
+                //     }
+                // }
                 _oldBoneStatus = null;
             }
 
@@ -415,7 +432,7 @@ public partial class MainWindow : SukiWindow
             if (folder.Count > 0)
             {
                 ExportResult result = ExportResult.NO_FOLDER;
-                result = viewModel.exportSpineJson(folder[0].Path.LocalPath);
+                result = viewModel.ExportSpineJson(folder[0].Path.LocalPath);
 
                 if (result == ExportResult.SUCCESS)
                 {
@@ -460,7 +477,7 @@ public partial class MainWindow : SukiWindow
             ExportResult result = ExportResult.NO_FOLDER;
             if (DataContext is MainWindowViewModel viewModel)
             {
-                result = viewModel.importSpineJson(path);
+                result = viewModel.ImportSpineJson(path);
 
                 if (result == ExportResult.SUCCESS)
                 {

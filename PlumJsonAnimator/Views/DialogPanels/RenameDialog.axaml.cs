@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using PlumJsonAnimator.Common.Commands;
 using PlumJsonAnimator.ViewModels;
 
 // TODO: unique names in redactobjs
@@ -23,8 +24,11 @@ namespace PlumJsonAnimator.Views
             if (DataContext is RenameViewModel viewModel)
             {
                 string? newName = this.FindControl<TextBox>("name")?.Text;
-
-                viewModel.PlumApp.Rename(newName, viewModel.RenamableObject);
+                
+                // TODO: RenameService?
+                // var oldName = viewModel.renamableObject.GetName;
+                // RenameCommand renameCommand = new RenameCommand(renamableObject, oldName, newName);
+                // _historyManager.DoCommand(renameCommand);
 
                 var parentWindow = this.VisualRoot as Window;
                 parentWindow?.Close();

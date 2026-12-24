@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -6,13 +7,16 @@ using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
 using Avalonia.Svg.Skia;
 using Microsoft.Extensions.DependencyInjection;
+using PlumJsonAnimator.Common.Constants;
+using PlumJsonAnimator.Common.Converters;
+using PlumJsonAnimator.Common.Factories;
 using PlumJsonAnimator.Common.PopupWindows;
 using PlumJsonAnimator.Common.States;
-using PlumJsonAnimator.Common.Factories;
+using PlumJsonAnimator.Models.AppEntities;
+using PlumJsonAnimator.Models.TransformModes;
 using PlumJsonAnimator.Services;
 using PlumJsonAnimator.ViewModels;
 using PlumJsonAnimator.Views;
-using PlumJsonAnimator.Common.Converters;
 
 namespace PlumJsonAnimator;
 
@@ -68,6 +72,7 @@ public partial class App : Application
         services.AddSingleton<ResFactory>();
         services.AddSingleton<InfoPanelFactory>();
         services.AddSingleton<ViewModelFactory>();
+        services.AddSingleton<ProjectFactory>();
 
         services.AddSingleton<AttachmentTypeConverter>();
 
@@ -91,8 +96,6 @@ public partial class App : Application
                     "Services not registered. Call RegisterServices first."
                 );
             }
-
-            var globalState = _serviceProvider.GetRequiredService<GlobalState>();
 
             var app = _serviceProvider.GetRequiredService<PlumApp>();
             app.Start();

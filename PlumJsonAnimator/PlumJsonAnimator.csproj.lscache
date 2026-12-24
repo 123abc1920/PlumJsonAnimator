@@ -101,6 +101,7 @@ Common/
   AttachmentFactory.cs
   EasingFactory.cs
   InfoPanelFactory.cs
+  ProjectFactory.cs
   ResFactory.cs
   TransformModeFactory.cs
   ViewModelFactory.cs

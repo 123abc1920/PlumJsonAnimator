@@ -88,6 +88,13 @@ public partial class ExportPanelMP4ViewModel : ViewModelBase
         string ffmpegPath
     )
     {
-        return await PlumApp.ExportAsMp4(start, end, outputFile, ffmpegPath);
+        ExportResult result = await _imageExporter.ExportAsMp4(
+            start,
+            end,
+            outputFile,
+            ffmpegPath,
+            CurrentProject
+        );
+        return result;
     }
 }
